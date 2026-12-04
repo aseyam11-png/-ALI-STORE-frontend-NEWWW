@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  Camera,
   Boxes,
   ChevronLeft,
   ChevronRight,
@@ -26,6 +27,7 @@ import { LocalizationProvider } from "../providers/LocalizationProvider";
 const adminNav = [
   { label: "لوحة التحكم", href: "/admin", icon: LayoutDashboard },
   { label: "المنتجات", href: "/admin/products", icon: Package },
+  { label: "البحث بالصورة", href: "/admin/products/visual-search", icon: Camera },
   { label: "الطلبات والشحن", href: "/admin/orders", icon: ShoppingBag },
   { label: "التسعير", href: "/admin/pricing", icon: BarChart3 },
   { label: "المدفوعات", href: "/admin/finance", icon: CreditCard },
@@ -94,11 +96,13 @@ export function AdminShell({ children }: AdminShellProps) {
   const menuCloseRef = useRef<HTMLButtonElement | null>(null);
   const menuPanelRef = useRef<HTMLDivElement | null>(null);
 
-  const isActive = (href: string) =>
-    href === "/admin"
-      ? pathname === "/admin"
-      : pathname === href ||
-        (pathname?.startsWith(`${href}/`) ?? false);
+  const isActive = (href: string) => {
+    if (href === "/admin") return pathname === "/admin";
+    if (href === "/admin/products" && pathname === "/admin/products/visual-search") {
+      return false;
+    }
+    return pathname === href || (pathname?.startsWith(`${href}/`) ?? false);
+  };
 
   useEffect(() => {
     if (!mobileNavOpen) return;
