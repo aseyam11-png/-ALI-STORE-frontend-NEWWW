@@ -28,7 +28,7 @@ function HeaderSearch({ mobile = false }: { mobile?: boolean }) {
     const query = value.trim();
     router.push(
       query
-        ? ("/shop/products?q=" + encodeURIComponent(query)) as Route
+        ? (("/shop/products?q=" + encodeURIComponent(query)) as Route)
         : ("/shop/products" as Route),
     );
   };
@@ -188,7 +188,10 @@ export function Header() {
             <ActionButton
               href="/shop/cart"
               label={"السلة تحتوي على " + cartCount + " منتج"}
-              active={pathname.startsWith("/shop/cart") || pathname.startsWith("/shop/checkout")}
+              active={
+                pathname.startsWith("/shop/cart") ||
+                pathname.startsWith("/shop/checkout")
+              }
             >
               <ShoppingCart className="h-4 w-4" />
               <AnimatePresence>

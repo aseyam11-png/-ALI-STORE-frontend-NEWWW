@@ -8,11 +8,7 @@ import { trackEvent } from "@/lib/ux/analytics";
 
 // Customer-facing search remains text-only. Visual search is an admin tool
 // and is intentionally not mounted from any storefront search component.
-export function HomeSearchBar({
-  className = "",
-}: {
-  className?: string;
-}) {
+export function HomeSearchBar({ className = "" }: { className?: string }) {
   const router = useRouter();
   const [value, setValue] = useState("");
 

@@ -30,7 +30,8 @@ export default function AdminVisualSearchPage() {
               <Camera className="h-5 w-5" aria-hidden="true" />
             </span>
             <p className="text-body-sm leading-6 text-neutral-700">
-              هذه الأداة متاحة لحسابات الإدارة فقط. نتائج البحث تنقلك مباشرةً إلى إدارة المنتج المطابق.
+              هذه الأداة متاحة لحسابات الإدارة فقط. نتائج البحث تنقلك مباشرةً إلى
+              إدارة المنتج المطابق.
             </p>
           </div>
           <VisualSearch />

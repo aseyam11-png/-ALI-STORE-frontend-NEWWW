@@ -3,24 +3,59 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const header = await readFile("src/components/layout/Header.tsx", "utf8");
-const homeSearch = await readFile("src/components/commerce/HomeSearchBar.tsx", "utf8");
-const adminShell = await readFile("src/components/layout/AdminShell.tsx", "utf8");
-const adminPage = await readFile("src/app/(admin)/admin/products/visual-search/page.tsx", "utf8");
-const publicRoute = await readFile("src/app/(shop)/shop/visual-search/page.tsx", "utf8");
+const homeSearch = await readFile(
+  "src/components/commerce/HomeSearchBar.tsx",
+  "utf8",
+);
+const adminShell = await readFile(
+  "src/components/layout/AdminShell.tsx",
+  "utf8",
+);
+const adminPage = await readFile(
+  "src/app/(admin)/admin/products/visual-search/page.tsx",
+  "utf8",
+);
+const publicRoute = await readFile(
+  "src/app/(shop)/shop/visual-search/page.tsx",
+  "utf8",
+);
 const homeHero = await readFile("src/components/commerce/HomeHero.tsx", "utf8");
-const globalNavigation = await readFile("src/components/navigation/GlobalNavigation.tsx", "utf8");
+const globalNavigation = await readFile(
+  "src/components/navigation/GlobalNavigation.tsx",
+  "utf8",
+);
 const footer = await readFile("src/components/layout/Footer.tsx", "utf8");
-const mobileNavigation = await readFile("src/components/navigation/MobileStoreBar.tsx", "utf8");
-const visualSearch = await readFile("src/components/search/VisualSearch.tsx", "utf8");
+const mobileNavigation = await readFile(
+  "src/components/navigation/MobileStoreBar.tsx",
+  "utf8",
+);
+const visualSearch = await readFile(
+  "src/components/search/VisualSearch.tsx",
+  "utf8",
+);
 
 test("customer-facing search remains text autocomplete without image-search entry points", () => {
   assert.match(header, /SmartAutocomplete/);
-  assert.doesNotMatch(header, /\/shop\/visual-search|البحث بالصور|البحث بصورة|Camera/);
+  assert.doesNotMatch(
+    header,
+    /\/shop\/visual-search|البحث بالصور|البحث بصورة|Camera/,
+  );
   assert.match(homeSearch, /SmartAutocomplete/);
   assert.match(homeSearch, /search_mode: "text"/);
-  assert.doesNotMatch(homeSearch, /VisualSearch|imageSearch|Camera|Dialog|\/shop\/visual-search/);
-  for (const customerSurface of [homeHero, globalNavigation, footer, mobileNavigation]) {
-    assert.doesNotMatch(customerSurface, /\/shop\/visual-search|البحث بالصور|بحث بالصورة|البحث بصورة|Camera/);
+  assert.doesNotMatch(
+    homeSearch,
+    /VisualSearch|imageSearch|Camera|Dialog|\/shop\/visual-search/,
+  );
+  for (const customerSurface of [
+    homeHero,
+    globalNavigation,
+    footer,
+    mobileNavigation,
+  ]) {
+    assert.doesNotMatch(
+      customerSurface,
+      /\/shop\/visual-search|البحث بالصور|بحث بالصورة|البحث بصورة|Camera/,
+    );
   }
 });
 

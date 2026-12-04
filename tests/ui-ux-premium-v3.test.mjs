@@ -10,7 +10,9 @@ test("premium UX v3 keeps the storefront hierarchy and semantic surfaces aligned
   const header = await read("src/components/layout/Header.tsx");
   const trust = await read("src/components/commerce/TrustStrip.tsx");
   const discovery = await read("src/components/commerce/ProductDiscovery.tsx");
-  const catalog = await read("src/components/commerce/products/ProductsPageContent.tsx");
+  const catalog = await read(
+    "src/components/commerce/products/ProductsPageContent.tsx",
+  );
 
   assert.match(header, /بحث بالاسم أو SKU أو القسم/);
   assert.doesNotMatch(header, /البحث بصورة|البحث بالصور|Camera/);
@@ -28,12 +30,18 @@ test("cart and buyer orders use consistent raised surfaces and customer-facing s
   assert.match(cart, /سلة التسوق/);
   assert.match(cart, /متابعة إلى إتمام الطلب/);
   assert.match(cart, /shadow-raised/);
-  assert.doesNotMatch(cart, /Confirmed at checkout|Continue to checkout|Order summary/);
+  assert.doesNotMatch(
+    cart,
+    /Confirmed at checkout|Continue to checkout|Order summary/,
+  );
 
   assert.match(orders, /shipmentStatusLabel/);
   assert.match(orders, /قيد التجهيز/);
   assert.match(orders, /تم التوصيل/);
-  assert.match(orders, /rounded-2xl border border-neutral-200 bg-surface shadow-raised/);
+  assert.match(
+    orders,
+    /rounded-2xl border border-neutral-200 bg-surface shadow-raised/,
+  );
 });
 
 test("premium UX changes do not introduce fake commerce data or supplier-facing marketplace language", async () => {

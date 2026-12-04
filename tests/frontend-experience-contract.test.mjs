@@ -34,7 +34,10 @@ test("admin workspace uses semantic UI primitives instead of legacy hardcoded pa
   for (const file of files) {
     const source = read(file);
     assert.doesNotMatch(source, /#(?:F8FAFC|0F172A|2563EB|0F2747)/i);
-    assert.doesNotMatch(source, /(?:bg|text|border)-(?:slate|blue|red|emerald|amber)-/);
+    assert.doesNotMatch(
+      source,
+      /(?:bg|text|border)-(?:slate|blue|red|emerald|amber)-/,
+    );
   }
 });
 

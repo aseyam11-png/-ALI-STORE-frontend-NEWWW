@@ -27,7 +27,11 @@ import { LocalizationProvider } from "../providers/LocalizationProvider";
 const adminNav = [
   { label: "لوحة التحكم", href: "/admin", icon: LayoutDashboard },
   { label: "المنتجات", href: "/admin/products", icon: Package },
-  { label: "البحث بالصورة", href: "/admin/products/visual-search", icon: Camera },
+  {
+    label: "البحث بالصورة",
+    href: "/admin/products/visual-search",
+    icon: Camera,
+  },
   { label: "الطلبات والشحن", href: "/admin/orders", icon: ShoppingBag },
   { label: "التسعير", href: "/admin/pricing", icon: BarChart3 },
   { label: "المدفوعات", href: "/admin/finance", icon: CreditCard },
@@ -63,9 +67,7 @@ function AdminNavLinks({
             aria-current={active ? "page" : undefined}
             className={
               "group relative flex min-h-11 items-center rounded-xl text-body-sm font-medium transition-all duration-200 ease-brand " +
-              (collapsed
-                ? "justify-center px-2"
-                : "gap-3 px-3") +
+              (collapsed ? "justify-center px-2" : "gap-3 px-3") +
               " " +
               (active
                 ? "bg-primary-50 text-brand"
@@ -98,7 +100,10 @@ export function AdminShell({ children }: AdminShellProps) {
 
   const isActive = (href: string) => {
     if (href === "/admin") return pathname === "/admin";
-    if (href === "/admin/products" && pathname === "/admin/products/visual-search") {
+    if (
+      href === "/admin/products" &&
+      pathname === "/admin/products/visual-search"
+    ) {
       return false;
     }
     return pathname === href || (pathname?.startsWith(`${href}/`) ?? false);
@@ -122,7 +127,7 @@ export function AdminShell({ children }: AdminShellProps) {
       }
 
       const focusable = menuPanelRef.current.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled])',
+        "a[href], button:not([disabled])",
       );
 
       if (focusable.length === 0) return;

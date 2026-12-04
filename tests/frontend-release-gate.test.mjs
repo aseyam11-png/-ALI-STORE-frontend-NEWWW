@@ -117,7 +117,10 @@ test("release gate: admin navigation contains only live operational modules", ()
     "/admin/support",
     "/system",
   ]) {
-    assert.doesNotMatch(shell, new RegExp("href:\\s*[\"']" + escapeRegExp(legacyRoute)));
+    assert.doesNotMatch(
+      shell,
+      new RegExp("href:\\s*[\"']" + escapeRegExp(legacyRoute)),
+    );
   }
 });
 
@@ -145,7 +148,10 @@ test("release gate: semantic UI tokens are used in consolidated admin workspaces
   for (const file of files) {
     const source = read(file);
     assert.doesNotMatch(source, /#(?:F8FAFC|0F172A|2563EB|0F2747)/i);
-    assert.doesNotMatch(source, /(?:bg|text|border)-(?:slate|blue|red|emerald|amber)-/);
+    assert.doesNotMatch(
+      source,
+      /(?:bg|text|border)-(?:slate|blue|red|emerald|amber)-/,
+    );
   }
 });
 
@@ -164,7 +170,9 @@ test("release gate: admin workspaces expose real loading/error/empty states", ()
 });
 
 test("release gate: no obvious B2B/mock supplier truth leaks into storefront source", () => {
-  const sourceFiles = walk("src").filter((file) => /\.(ts|tsx|js|jsx)$/.test(file));
+  const sourceFiles = walk("src").filter((file) =>
+    /\.(ts|tsx|js|jsx)$/.test(file),
+  );
   const forbidden = [
     /MOCK_/i,
     /customer-001/i,
@@ -193,7 +201,11 @@ test("release gate: legacy seeded review/support/finance stores are removed", ()
     "src/stores/support-chat-store.ts",
     "src/stores/store-finance-store.ts",
   ]) {
-    assert.equal(exists(file), false, "Legacy seeded store must be absent: " + file);
+    assert.equal(
+      exists(file),
+      false,
+      "Legacy seeded store must be absent: " + file,
+    );
   }
 });
 
@@ -236,11 +248,16 @@ test("release gate: visual search is reserved for the administrator catalog work
   const footer = read("src/components/layout/Footer.tsx");
   const mobile = read("src/components/navigation/MobileStoreBar.tsx");
   const adminShell = read("src/components/layout/AdminShell.tsx");
-  const adminPage = read("src/app/(admin)/admin/products/visual-search/page.tsx");
+  const adminPage = read(
+    "src/app/(admin)/admin/products/visual-search/page.tsx",
+  );
   const redirect = read("src/app/(shop)/shop/visual-search/page.tsx");
 
   for (const customerSurface of [hero, header, navigation, footer, mobile]) {
-    assert.doesNotMatch(customerSurface, /\/shop\/visual-search|البحث بالصور|بحث بالصورة|البحث بصورة|Camera/);
+    assert.doesNotMatch(
+      customerSurface,
+      /\/shop\/visual-search|البحث بالصور|بحث بالصورة|البحث بصورة|Camera/,
+    );
   }
   assert.match(adminShell, /href: "\/admin\/products\/visual-search"/);
   assert.match(adminPage, /<VisualSearch \/>/);
@@ -273,7 +290,9 @@ test("release gate: checkout/search/category contracts remain backend-aligned", 
   const checkout = read("src/app/(shop)/shop/checkout/page.tsx");
   const search = read("src/features/search/services/search-api.service.ts");
   const products = read("src/features/products/services/product.service.ts");
-  const categories = read("src/features/catalog/services/category-api.service.ts");
+  const categories = read(
+    "src/features/catalog/services/category-api.service.ts",
+  );
 
   assert.match(checkout, /createBackendOrder/);
   assert.match(checkout, /processBackendPayment/);
@@ -301,6 +320,9 @@ test("release gate: package test/build/lint scripts remain defined", () => {
   const pkg = JSON.parse(read("package.json"));
 
   assert.equal(typeof pkg.scripts?.lint, "string");
-  assert.equal(pkg.scripts?.["test:contracts"], 'node --test "tests/**/*.test.mjs"');
+  assert.equal(
+    pkg.scripts?.["test:contracts"],
+    'node --test "tests/**/*.test.mjs"',
+  );
   assert.equal(typeof pkg.scripts?.build, "string");
 });
