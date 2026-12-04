@@ -7,7 +7,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Camera,
   Heart,
   MessageCircle,
   Search,
@@ -139,18 +138,7 @@ export function Header() {
             </button>
 
             <span className="hidden h-6 w-px bg-neutral-200 lg:block" />
-
-            <span className="hidden sm:inline-flex">
-              <ActionButton
-                href="/shop/visual-search"
-                label="البحث بالصور"
-                active={pathname.startsWith("/shop/visual-search")}
-              >
-                <Camera className="h-4 w-4" />
-              </ActionButton>
-            </span>
-
-            <span className="hidden sm:inline-flex">
+<span className="hidden sm:inline-flex">
               <ActionButton
                 href="/shop/ask-ali"
                 label="اسأل علي"
@@ -256,13 +244,7 @@ export function Header() {
                     بحث سريع
                   </span>
                   <div className="flex items-center gap-3">
-                    <Link
-                      href="/shop/visual-search"
-                      className="text-label font-medium text-brand hover:underline"
-                    >
-                      البحث بصورة
-                    </Link>
-                    <Link
+<Link
                       href="/shop/ask-ali"
                       className="text-label font-medium text-brand hover:underline"
                     >
