@@ -230,14 +230,20 @@ test("release gate: customer-facing surfaces do not expose internal supplier or 
   }
 });
 
-test("release gate: visual search remains an explicit first-class discovery path", () => {
+test("release gate: visual search is reserved for the administrator catalog workspace", () => {
   const hero = read("src/components/commerce/HomeHero.tsx");
   const header = read("src/components/layout/Header.tsx");
   const mobile = read("src/components/navigation/MobileStoreBar.tsx");
+  const adminShell = read("src/components/layout/AdminShell.tsx");
+  const adminPage = read("src/app/(admin)/admin/products/visual-search/page.tsx");
+  const redirect = read("src/app/(shop)/shop/visual-search/page.tsx");
 
-  assert.match(hero, /\/shop\/visual-search/);
-  assert.match(header, /\/shop\/visual-search/);
-  assert.match(mobile, /\/shop\/visual-search/);
+  assert.doesNotMatch(hero, /\/shop\/visual-search|البحث بصورة|Camera/);
+  assert.doesNotMatch(header, /\/shop\/visual-search|البحث بالصور|Camera/);
+  assert.doesNotMatch(mobile, /\/shop\/visual-search|بحث بالصورة|Camera/);
+  assert.match(adminShell, /href: "\/admin\/products\/visual-search"/);
+  assert.match(adminPage, /<VisualSearch \/>/);
+  assert.match(redirect, /redirect\("\/shop\/products"\)/);
   assert.doesNotMatch(hero, /rgba\(/);
 });
 
