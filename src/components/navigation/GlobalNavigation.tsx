@@ -96,7 +96,6 @@ export function GlobalNavigation() {
         <div className="hidden h-12 items-center md:flex">
           {navigation.map((item) => {
             const active = isActive(item.href);
-            const Icon = "icon" in item ? item.icon : undefined;
 
             return (
               <Link
@@ -108,9 +107,6 @@ export function GlobalNavigation() {
                   (active ? "text-brand" : "text-neutral-600 hover:text-brand")
                 }
               >
-                {Icon ? (
-                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : null}
                 <span>{item.label}</span>
                 {"badge" in item && item.badge ? (
                   <span className="rounded-full bg-primary-50 px-1.5 py-0.5 text-label font-medium text-primary-800">
@@ -230,7 +226,6 @@ export function GlobalNavigation() {
                 <div className="grid gap-1">
                   {navigation.map((item) => {
                     const active = isActive(item.href);
-                    const Icon = "icon" in item ? item.icon : null;
                     return (
                       <Link
                         key={item.href}
@@ -245,9 +240,6 @@ export function GlobalNavigation() {
                         }
                       >
                         <span className="flex items-center gap-2">
-                          {Icon ? (
-                            <Icon className="h-4 w-4" aria-hidden="true" />
-                          ) : null}
                           {item.label}
                         </span>
                         {"badge" in item && item.badge ? (
