@@ -46,5 +46,8 @@ test("ordinary product search and customer support remain available", async () =
   assert.match(autocomplete, /getAutocompleteSuggestions/);
   assert.match(home, /<ProductDiscovery \/>/);
   assert.match(productDiscovery, /getProducts\(/);
+  assert.match(header, /SmartAutocomplete/);
+  assert.match(header, /\/shop\/products\?q=/);
+  assert.match(header, /بحث بالاسم أو SKU أو القسم/);
   assert.match(header, /\/buyer\/support/);
 });
