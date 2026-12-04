@@ -445,7 +445,8 @@ test("admin navigation contains only consolidated live modules", async () => {
 
 test("shared storefront header exposes the core discovery actions without changing routes", async () => {
   const header = await read("src/components/layout/Header.tsx");
-  assert.match(header, /\/shop\/visual-search/);
+  assert.doesNotMatch(header, /\/shop\/visual-search|البحث بالصور|Camera/);
+  assert.match(header, /SmartAutocomplete/);
   assert.match(header, /\/buyer\/wishlist/);
   assert.match(header, /\/shop\/cart/);
   assert.match(header, /NotificationBell/);
@@ -459,7 +460,6 @@ test("storefront purchase pages use the shared visual token system", async () =>
     "src/app/(shop)/shop/cart/page.tsx",
     "src/app/(shop)/shop/checkout/page.tsx",
     "src/app/(shop)/shop/deals/page.tsx",
-    "src/app/(shop)/shop/visual-search/page.tsx",
     "src/components/commerce/product/ProductInfo.tsx",
   ];
 
