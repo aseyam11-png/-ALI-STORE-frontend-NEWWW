@@ -32,6 +32,28 @@ export type AdminProductPage = {
   isLast: boolean;
 };
 
+export type CreateAdminProductInput = {
+  name: string;
+  description?: string;
+  price: number;
+  currency: "SAR";
+  categoryId: number;
+  brandId?: number;
+  imageUrl?: string;
+  sku?: string;
+  supplierId?: number;
+  supplierSku?: string;
+  supplierProductId?: string;
+  supplierCost?: number;
+};
+
+export async function createAdminProduct(input: CreateAdminProductInput): Promise<AdminProduct> {
+  return apiClient.requestData<AdminProduct>("/api/v1/products", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
 export async function getAdminProducts(page = 0, size = 50): Promise<AdminProductPage> {
   return apiClient.requestData<AdminProductPage>(
     `/api/v1/admin/products?page=${Math.max(0, page)}&size=${Math.min(100, Math.max(1, size))}`,
