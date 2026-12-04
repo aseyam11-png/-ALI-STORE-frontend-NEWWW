@@ -7,7 +7,6 @@ import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Camera,
   ChevronDown,
   ChevronRight,
   Menu,
@@ -23,7 +22,6 @@ const navigation = [
   { label: "الرئيسية", href: "/" },
   { label: "المنتجات", href: "/shop/products" },
   { label: "العروض", href: "/shop/deals", badge: "جديد" },
-  { label: "البحث بالصور", href: "/shop/visual-search", icon: Camera },
 ] as const;
 
 export function GlobalNavigation() {
@@ -131,13 +129,6 @@ export function GlobalNavigation() {
         </div>
 
         <div className="ms-auto hidden items-center gap-2 lg:flex">
-          <Link
-            href="/shop/visual-search"
-            className="inline-flex h-9 items-center gap-2 rounded-xl border border-neutral-200 bg-surface px-3 text-caption font-medium text-neutral-600 transition hover:border-primary-200 hover:bg-primary-50 hover:text-brand"
-          >
-            <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-            ابحث بصورة
-          </Link>
           <Link
             href="/shop/products"
             className="inline-flex h-9 items-center gap-2 rounded-xl bg-brand-ink px-3 text-caption font-medium text-white transition hover:-translate-y-0.5 hover:bg-brand-ink-hover"
@@ -300,14 +291,6 @@ export function GlobalNavigation() {
                 </div>
 
                 <div className="mt-6 grid gap-2 border-t border-neutral-100 pt-5">
-                  <Link
-                    href="/shop/visual-search"
-                    onClick={closeMobile}
-                    className="flex min-h-11 items-center gap-3 rounded-xl border border-neutral-200 px-3 text-body-sm font-medium text-neutral-700 transition hover:border-primary-200 hover:bg-primary-50 hover:text-brand"
-                  >
-                    <Camera className="h-4 w-4" aria-hidden="true" />
-                    البحث بالصور
-                  </Link>
                   <Link
                     href="/shop/products"
                     onClick={closeMobile}
