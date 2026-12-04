@@ -6,14 +6,7 @@ import type { Route } from "next";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Heart,
-  MessageCircle,
-  Search,
-  ShoppingCart,
-  Sparkles,
-  User,
-} from "lucide-react";
+import { Heart, MessageCircle, Search, ShoppingCart, User } from "lucide-react";
 
 import { SmartAutocomplete } from "@/components/search/SmartAutocomplete";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
@@ -141,16 +134,6 @@ export function Header() {
 
             <span className="hidden sm:inline-flex">
               <ActionButton
-                href="/shop/ask-ali"
-                label="اسأل علي"
-                active={pathname.startsWith("/shop/ask-ali")}
-              >
-                <Sparkles className="h-4 w-4" />
-              </ActionButton>
-            </span>
-
-            <span className="hidden sm:inline-flex">
-              <ActionButton
                 href="/buyer/support"
                 label="الدعم والرسائل"
                 active={pathname.startsWith("/buyer/support")}
@@ -247,14 +230,6 @@ export function Header() {
                   <span className="text-label font-medium text-neutral-400">
                     بحث سريع
                   </span>
-                  <div className="flex items-center gap-3">
-                    <Link
-                      href="/shop/ask-ali"
-                      className="text-label font-medium text-brand hover:underline"
-                    >
-                      اسأل علي
-                    </Link>
-                  </div>
                 </div>
                 <HeaderSearch mobile />
               </div>
