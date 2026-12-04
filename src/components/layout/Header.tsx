@@ -6,13 +6,7 @@ import type { Route } from "next";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Heart,
-  MessageCircle,
-  Search,
-  ShoppingCart,
-  User,
-} from "lucide-react";
+import { Heart, MessageCircle, Search, ShoppingCart, User } from "lucide-react";
 
 import { SmartAutocomplete } from "@/components/search/SmartAutocomplete";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
@@ -236,7 +230,6 @@ export function Header() {
                   <span className="text-label font-medium text-neutral-400">
                     بحث سريع
                   </span>
-
                 </div>
                 <HeaderSearch mobile />
               </div>

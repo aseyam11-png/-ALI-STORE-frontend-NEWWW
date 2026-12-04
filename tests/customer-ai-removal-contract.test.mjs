@@ -38,9 +38,13 @@ test("customer storefront no longer exposes Ask Ali or AI product discovery", as
 });
 
 test("ordinary product search and customer support remain available", async () => {
-  const autocomplete = await read("src/components/search/SmartAutocomplete.tsx");
+  const autocomplete = await read(
+    "src/components/search/SmartAutocomplete.tsx",
+  );
   const home = await read("src/app/page.tsx");
-  const productDiscovery = await read("src/components/commerce/ProductDiscovery.tsx");
+  const productDiscovery = await read(
+    "src/components/commerce/ProductDiscovery.tsx",
+  );
   const header = await read("src/components/layout/Header.tsx");
 
   assert.match(autocomplete, /getAutocompleteSuggestions/);
