@@ -2,7 +2,7 @@ name: ALI STORE Frontend CI
 
 on:
   push:
-    branches: [main, fix/admin-only-visual-search-20261204]
+    branches: [main]
   pull_request:
     branches: [main]
 
@@ -61,29 +61,3 @@ jobs:
 
       - name: Production build
         run: npm run build
-
-      - name: Prepare Prettier output for changed source files
-        shell: bash
-        run: |
-          set -euo pipefail
-          files=(
-            'src/app/(admin)/admin/products/visual-search/page.tsx'
-            'src/components/commerce/HomeHero.tsx'
-            'src/components/commerce/HomeSearchBar.tsx'
-            'src/components/layout/AdminShell.tsx'
-            'src/components/layout/Header.tsx'
-            'src/components/search/VisualSearch.tsx'
-            'tests/admin-commerce-contract.test.mjs'
-            'tests/admin-visual-search-contract.test.mjs'
-            'tests/frontend-experience-contract.test.mjs'
-            'tests/frontend-release-gate.test.mjs'
-            'tests/ui-ux-premium-v3.test.mjs'
-            '.github/workflows/frontend.yml'
-          )
-          npx --yes prettier@3 --write "${files[@]}"
-          for file in "${files[@]}"; do
-            echo "FORMATTED_FILE_BEGIN:$file"
-            base64 -w0 "$file"
-            echo
-            echo "FORMATTED_FILE_END:$file"
-          done
