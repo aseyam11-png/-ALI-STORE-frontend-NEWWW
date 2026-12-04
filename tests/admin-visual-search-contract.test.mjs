@@ -7,6 +7,10 @@ const homeSearch = await readFile("src/components/commerce/HomeSearchBar.tsx", "
 const adminShell = await readFile("src/components/layout/AdminShell.tsx", "utf8");
 const adminPage = await readFile("src/app/(admin)/admin/products/visual-search/page.tsx", "utf8");
 const publicRoute = await readFile("src/app/(shop)/shop/visual-search/page.tsx", "utf8");
+const homeHero = await readFile("src/components/commerce/HomeHero.tsx", "utf8");
+const globalNavigation = await readFile("src/components/navigation/GlobalNavigation.tsx", "utf8");
+const footer = await readFile("src/components/layout/Footer.tsx", "utf8");
+const mobileNavigation = await readFile("src/components/navigation/MobileStoreBar.tsx", "utf8");
 const visualSearch = await readFile("src/components/search/VisualSearch.tsx", "utf8");
 
 test("customer-facing search remains text autocomplete without image-search entry points", () => {
