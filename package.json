@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
-    "build": "npm run test:contracts && npx --yes prettier@3 --write \"src/app/(admin)/admin/products/visual-search/page.tsx\" \"src/components/commerce/HomeHero.tsx\" \"src/components/commerce/HomeSearchBar.tsx\" \"src/components/layout/AdminShell.tsx\" \"src/components/layout/Header.tsx\" \"src/components/search/VisualSearch.tsx\" tests/admin-commerce-contract.test.mjs tests/admin-visual-search-contract.test.mjs tests/frontend-experience-contract.test.mjs tests/frontend-release-gate.test.mjs tests/ui-ux-premium-v3.test.mjs scripts/emit-prettier-formatted-files.mjs && node scripts/emit-prettier-formatted-files.mjs && next build --webpack",
+    "build": "npm run test:contracts && next build --webpack",
     "start": "next start",
     "lint": "eslint .",
     "test:contracts": "node --test \"tests/**/*.test.mjs\"",
