@@ -33,7 +33,7 @@ test("visual search is discoverable only from the guarded admin navigation and p
 
 test("the old storefront visual-search URL redirects back to normal products", () => {
   assert.match(publicRoute, /redirect\("\/shop\/products"\)/);
-  assert.doesNotMatch(publicRoute, /<VisualSearch\\s/);
+  assert.doesNotMatch(publicRoute, /<VisualSearch/);
 });
 
 test("visual-search results remain inside product administration", () => {
