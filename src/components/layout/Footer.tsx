@@ -16,7 +16,6 @@ const footerGroups = [
       ["Products", "/shop/products"],
       ["Categories", "/shop/products"],
       ["Deals", "/shop/deals"],
-      ["Visual search", "/shop/visual-search"],
     ],
   },
   {
