@@ -47,9 +47,9 @@ test("admin shell exposes keyboard-accessible collapse and mobile navigation", (
   assert.match(source, /event.key !== "Tab"/);
 });
 
-test("storefront hero has explicit visual-search and catalog entry points", () => {
+test("storefront hero exposes catalog discovery without administrator-only image search", () => {
   const source = read("src/components/commerce/HomeHero.tsx");
-  assert.match(source, /\/shop\/visual-search/);
+  assert.doesNotMatch(source, /\/shop\/visual-search|البحث بصورة|Camera/);
   assert.match(source, /\/shop\/products/);
   assert.doesNotMatch(source, /rgba\(/);
 });
