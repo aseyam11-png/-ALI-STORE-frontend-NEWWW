@@ -376,7 +376,7 @@ export function VisualSearch() {
                     key={
                       result.id
                     }
-                    href={`/shop/products/${encodeURIComponent(
+                    href={`/admin/products/${encodeURIComponent(
                       result.productId,
                     )}`}
                     className="group overflow-hidden rounded-2xl border border-neutral-200 bg-surface transition hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-lg"
