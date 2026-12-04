@@ -13,7 +13,7 @@ test("premium UX v3 keeps the storefront hierarchy and semantic surfaces aligned
   const catalog = await read("src/components/commerce/products/ProductsPageContent.tsx");
 
   assert.match(header, /بحث بالاسم أو SKU أو القسم/);
-  assert.match(header, /البحث بصورة/);
+  assert.doesNotMatch(header, /البحث بصورة|البحث بالصور|Camera/);
   assert.match(trust, /rounded-xl bg-primary-50/);
   assert.match(discovery, /SectionHeading/);
   assert.match(discovery, /عرض الكل/);
