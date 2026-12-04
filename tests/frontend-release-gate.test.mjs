@@ -64,7 +64,7 @@ test("release gate: storefront shell keeps the single navigation hierarchy", () 
   assert.match(appShell, /<MobileStoreBar\s*\/>/);
 
   assert.match(header, /SmartAutocomplete/);
-  assert.match(header, /\/shop\/visual-search/);
+  assert.doesNotMatch(header, /\/shop\/visual-search|البحث بالصور|Camera/);
   assert.match(header, /useCartStore/);
   assert.match(header, /useWishlistStore/);
 
@@ -74,7 +74,6 @@ test("release gate: storefront shell keeps the single navigation hierarchy", () 
   const requiredMobileRoutes = [
     "/",
     "/shop/products",
-    "/shop/visual-search",
     "/buyer/wishlist",
     "/shop/cart",
   ];
@@ -233,14 +232,16 @@ test("release gate: customer-facing surfaces do not expose internal supplier or 
 test("release gate: visual search is reserved for the administrator catalog workspace", () => {
   const hero = read("src/components/commerce/HomeHero.tsx");
   const header = read("src/components/layout/Header.tsx");
+  const navigation = read("src/components/navigation/GlobalNavigation.tsx");
+  const footer = read("src/components/layout/Footer.tsx");
   const mobile = read("src/components/navigation/MobileStoreBar.tsx");
   const adminShell = read("src/components/layout/AdminShell.tsx");
   const adminPage = read("src/app/(admin)/admin/products/visual-search/page.tsx");
   const redirect = read("src/app/(shop)/shop/visual-search/page.tsx");
 
-  assert.doesNotMatch(hero, /\/shop\/visual-search|البحث بصورة|Camera/);
-  assert.doesNotMatch(header, /\/shop\/visual-search|البحث بالصور|Camera/);
-  assert.doesNotMatch(mobile, /\/shop\/visual-search|بحث بالصورة|Camera/);
+  for (const customerSurface of [hero, header, navigation, footer, mobile]) {
+    assert.doesNotMatch(customerSurface, /\/shop\/visual-search|البحث بالصور|بحث بالصورة|البحث بصورة|Camera/);
+  }
   assert.match(adminShell, /href: "\/admin\/products\/visual-search"/);
   assert.match(adminPage, /<VisualSearch \/>/);
   assert.match(redirect, /redirect\("\/shop\/products"\)/);
