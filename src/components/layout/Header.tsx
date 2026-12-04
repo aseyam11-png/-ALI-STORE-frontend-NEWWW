@@ -138,7 +138,8 @@ export function Header() {
             </button>
 
             <span className="hidden h-6 w-px bg-neutral-200 lg:block" />
-<span className="hidden sm:inline-flex">
+
+            <span className="hidden sm:inline-flex">
               <ActionButton
                 href="/shop/ask-ali"
                 label="اسأل علي"
@@ -244,7 +245,7 @@ export function Header() {
                     بحث سريع
                   </span>
                   <div className="flex items-center gap-3">
-<Link
+                    <Link
                       href="/shop/ask-ali"
                       className="text-label font-medium text-brand hover:underline"
                     >
