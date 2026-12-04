@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { Route } from "next";
 import { useEffect, useMemo, useState } from "react";
-import { Edit3, Package, RefreshCcw, Search } from "lucide-react";
+import { Edit3, Package, Plus, RefreshCcw, Search } from "lucide-react";
 
 import { AdminShell } from "@/components/layout/AdminShell";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
@@ -67,15 +67,21 @@ export default function AdminProductsPage() {
           title="المنتجات"
           description="كتالوج B2C حي يعتمد على مصدر المورد. البحث هنا محلي فوق النتائج التي يعيدها الـBackend، دون تغيير منطق الكتالوج."
           actions={
-            <button
-              type="button"
-              onClick={() => void refresh()}
-              disabled={loading}
-              className="inline-flex h-10 items-center gap-2 rounded-xl border border-neutral-200 bg-surface px-4 text-body-sm font-medium text-neutral-700 transition hover:border-primary-200 hover:bg-primary-50 hover:text-brand disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <RefreshCcw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
-              تحديث
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link href="/admin/products/new" className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand px-4 text-body-sm font-semibold text-white transition hover:bg-brand-hover">
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                إضافة منتج
+              </Link>
+              <button
+                type="button"
+                onClick={() => void refresh()}
+                disabled={loading}
+                className="inline-flex h-10 items-center gap-2 rounded-xl border border-neutral-200 bg-surface px-4 text-body-sm font-medium text-neutral-700 transition hover:border-primary-200 hover:bg-primary-50 hover:text-brand disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <RefreshCcw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
+                تحديث
+              </button>
+            </div>
           }
         />
 
