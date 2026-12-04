@@ -20,7 +20,7 @@ test("customer-facing search remains text autocomplete without image-search entr
   assert.match(homeSearch, /search_mode: "text"/);
   assert.doesNotMatch(homeSearch, /VisualSearch|imageSearch|Camera|Dialog|\/shop\/visual-search/);
   for (const customerSurface of [homeHero, globalNavigation, footer, mobileNavigation]) {
-    assert.doesNotMatch(customerSurface, /\\/shop\\/visual-search|البحث بالصور|بحث بالصورة|البحث بصورة|Camera/);
+    assert.doesNotMatch(customerSurface, /\/shop\/visual-search|البحث بالصور|بحث بالصورة|البحث بصورة|Camera/);
   }
 });
 
