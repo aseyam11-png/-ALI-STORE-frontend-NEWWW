@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
+import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ImagePlus, PackagePlus, Save } from "lucide-react";
 
@@ -45,11 +46,18 @@ export default function NewAdminProductPage() {
     setError("");
     const parsedPrice = Number(price);
     const parsedCategory = Number(categoryId);
+    const parsedBrandId = brandId.trim() ? Number(brandId) : undefined;
+    const parsedSupplierId = supplierId.trim() ? Number(supplierId) : undefined;
+    const parsedSupplierCost = supplierCost.trim() ? Number(supplierCost) : undefined;
     if (!name.trim()) return setError("اسم المنتج مطلوب.");
     if (!Number.isFinite(parsedPrice) || parsedPrice < 0) return setError("أدخل سعر بيع صحيحاً وغير سالب.");
     if (!Number.isInteger(parsedCategory) || parsedCategory < 1) return setError("اختر قسماً صالحاً.");
-    if (supplierId.trim() && !supplierSku.trim()) return setError("SKU المورد مطلوب عند ربط المنتج بمورد.");
-    if (supplierProductId.trim() && !supplierId.trim()) return setError("معرّف المنتج لدى المورد يتطلب تحديد المورد.");
+    if (parsedBrandId !== undefined && (!Number.isInteger(parsedBrandId) || parsedBrandId < 1)) return setError("معرّف العلامة التجارية يجب أن يكون رقماً صحيحاً موجباً.");
+    if (parsedSupplierId !== undefined && (!Number.isInteger(parsedSupplierId) || parsedSupplierId < 1)) return setError("معرّف المورد يجب أن يكون رقماً صحيحاً موجباً.");
+    if (parsedSupplierCost !== undefined && (!Number.isFinite(parsedSupplierCost) || parsedSupplierCost <= 0)) return setError("تكلفة المورد يجب أن تكون أكبر من صفر.");
+    if (parsedSupplierCost !== undefined && parsedPrice < parsedSupplierCost) return setError("سعر البيع لا يمكن أن يكون أقل من تكلفة المورد.");
+    if (parsedSupplierId !== undefined && !supplierSku.trim()) return setError("SKU المورد مطلوب عند ربط المنتج بمورد.");
+    if (supplierProductId.trim() && parsedSupplierId === undefined) return setError("معرّف المنتج لدى المورد يتطلب تحديد المورد.");
 
     setSaving(true);
     try {
@@ -59,15 +67,15 @@ export default function NewAdminProductPage() {
         price: parsedPrice,
         currency: "SAR",
         categoryId: parsedCategory,
-        brandId: brandId.trim() ? Number(brandId) : undefined,
+        brandId: parsedBrandId,
         sku: sku.trim() || undefined,
         imageUrl: imageUrl.trim() || undefined,
-        supplierId: supplierId.trim() ? Number(supplierId) : undefined,
+        supplierId: parsedSupplierId,
         supplierSku: supplierSku.trim() || undefined,
         supplierProductId: supplierProductId.trim() || undefined,
-        supplierCost: supplierCost.trim() ? Number(supplierCost) : undefined,
+        supplierCost: parsedSupplierCost,
       });
-      router.push("/admin/products/" + created.id);
+      router.push((`/admin/products/${created.id}`) as Route);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "تعذر إنشاء المنتج. لم يتم تأكيد الحفظ من الخادم.");
