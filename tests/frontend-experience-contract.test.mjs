@@ -34,7 +34,10 @@ test("admin workspace uses semantic UI primitives instead of legacy hardcoded pa
   for (const file of files) {
     const source = read(file);
     assert.doesNotMatch(source, /#(?:F8FAFC|0F172A|2563EB|0F2747)/i);
-    assert.doesNotMatch(source, /(?:bg|text|border)-(?:slate|blue|red|emerald|amber)-/);
+    assert.doesNotMatch(
+      source,
+      /(?:bg|text|border)-(?:slate|blue|red|emerald|amber)-/,
+    );
   }
 });
 
@@ -47,9 +50,9 @@ test("admin shell exposes keyboard-accessible collapse and mobile navigation", (
   assert.match(source, /event.key !== "Tab"/);
 });
 
-test("storefront hero has explicit visual-search and catalog entry points", () => {
+test("storefront hero exposes catalog discovery without administrator-only image search", () => {
   const source = read("src/components/commerce/HomeHero.tsx");
-  assert.match(source, /\/shop\/visual-search/);
+  assert.doesNotMatch(source, /\/shop\/visual-search|البحث بصورة|Camera/);
   assert.match(source, /\/shop\/products/);
   assert.doesNotMatch(source, /rgba\(/);
 });

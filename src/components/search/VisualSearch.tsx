@@ -2,74 +2,35 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import {
-  Camera,
-  ImageIcon,
-  Loader2,
-  Search,
-  Upload,
-  X,
-} from "lucide-react";
-import {
-  useEffect,
-  useState,
-} from "react";
+import { Camera, ImageIcon, Loader2, Search, Upload, X } from "lucide-react";
+import { useEffect, useState } from "react";
 
-import {
-  searchByImage,
-} from "@/features/visual-search/services/visual-search.service";
+import { searchByImage } from "@/features/visual-search/services/visual-search.service";
 
-import type {
-  VisualSearchResult,
-} from "@/features/visual-search/types/visual-search.types";
+import type { VisualSearchResult } from "@/features/visual-search/types/visual-search.types";
 
 import { LocalizedPrice } from "@/components/localization/LocalizedPrice";
 
 export function VisualSearch() {
-  const [
-    preview,
-    setPreview,
-  ] = useState<
-    string | undefined
-  >();
+  const [preview, setPreview] = useState<string | undefined>();
 
-  const [
-    selectedFile,
-    setSelectedFile,
-  ] = useState<
-    File | undefined
-  >();
+  const [selectedFile, setSelectedFile] = useState<File | undefined>();
 
-  const [
-    results,
-    setResults,
-  ] = useState<
-    VisualSearchResult[]
-  >([]);
+  const [results, setResults] = useState<VisualSearchResult[]>([]);
 
-  const [
-    searching,
-    setSearching,
-  ] = useState(false);
+  const [searching, setSearching] = useState(false);
 
-  const [
-    error,
-    setError,
-  ] = useState("");
+  const [error, setError] = useState("");
 
   useEffect(() => {
     return () => {
       if (preview) {
-        URL.revokeObjectURL(
-          preview,
-        );
+        URL.revokeObjectURL(preview);
       }
     };
   }, [preview]);
 
-  const handleFile = (
-    file?: File,
-  ) => {
+  const handleFile = (file?: File) => {
     if (!file) {
       return;
     }
@@ -77,107 +38,66 @@ export function VisualSearch() {
     setError("");
     setResults([]);
 
-    if (
-      !file.type.startsWith(
-        "image/",
-      )
-    ) {
-      setError(
-        "اختر ملف صورة صالحًا.",
-      );
+    if (!file.type.startsWith("image/")) {
+      setError("اختر ملف صورة صالحًا.");
       return;
     }
 
-    if (
-      file.size >
-      10 * 1024 * 1024
-    ) {
-      setError(
-        "يجب ألا يتجاوز حجم الصورة 10 ميجابايت.",
-      );
+    if (file.size > 10 * 1024 * 1024) {
+      setError("يجب ألا يتجاوز حجم الصورة 10 ميجابايت.");
       return;
     }
 
     if (preview) {
-      URL.revokeObjectURL(
-        preview,
-      );
+      URL.revokeObjectURL(preview);
     }
 
-    const nextPreview =
-      URL.createObjectURL(
-        file,
-      );
+    const nextPreview = URL.createObjectURL(file);
 
-    setPreview(
-      nextPreview,
-    );
+    setPreview(nextPreview);
 
-    setSelectedFile(
-      file,
-    );
+    setSelectedFile(file);
   };
 
-  const searchImage =
-    async () => {
-      if (!selectedFile) {
-        return;
-      }
+  const searchImage = async () => {
+    if (!selectedFile) {
+      return;
+    }
 
-      setSearching(true);
-      setError("");
+    setSearching(true);
+    setError("");
 
-      try {
-        const nextResults =
-          await searchByImage(
-            selectedFile,
-          );
+    try {
+      const nextResults = await searchByImage(selectedFile);
 
-        setResults(
-          nextResults,
-        );
-      } catch (
-        searchError
-      ) {
-        setError(
-          searchError instanceof
-            Error
-            ? searchError.message
-            : "تعذر تنفيذ البحث بالصورة.",
-        );
-      } finally {
-        setSearching(
-          false,
-        );
-      }
-    };
+      setResults(nextResults);
+    } catch (searchError) {
+      setError(
+        searchError instanceof Error
+          ? searchError.message
+          : "تعذر تنفيذ البحث بالصورة.",
+      );
+    } finally {
+      setSearching(false);
+    }
+  };
 
   const clear = () => {
     if (preview) {
-      URL.revokeObjectURL(
-        preview,
-      );
+      URL.revokeObjectURL(preview);
     }
 
-    setPreview(
-      undefined,
-    );
-    setSelectedFile(
-      undefined,
-    );
+    setPreview(undefined);
+    setSelectedFile(undefined);
     setResults([]);
     setError("");
   };
 
   return (
     <div className="mx-auto max-w-[1050px]">
-
       <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-
         <section className="rounded-2xl border border-neutral-200 bg-surface p-5 shadow-sm">
-
           <div className="flex items-center gap-3">
-
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-info-surface text-brand">
               <Camera className="h-5 w-5" />
             </div>
@@ -191,17 +111,14 @@ export function VisualSearch() {
                 ارفع صورة منتج لاكتشاف منتجات مشابهة.
               </p>
             </div>
-
           </div>
 
           <label
             htmlFor="visual-search-file"
             className="mt-5 flex min-h-[220px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-neutral-200 bg-neutral-50 p-5 text-center transition hover:border-primary-200 hover:bg-info-surface"
           >
-
             {preview ? (
               <div className="relative w-full">
-
                 {/* Client-only blob: URL preview of the file the user just
                     picked, before it is ever sent anywhere — next/image
                     cannot optimize blob: sources, so a plain <img> is
@@ -212,7 +129,6 @@ export function VisualSearch() {
                   alt="الصورة المختارة للبحث"
                   className="mx-auto max-h-[230px] w-full rounded-xl object-contain"
                 />
-
               </div>
             ) : (
               <>
@@ -240,51 +156,30 @@ export function VisualSearch() {
               type="file"
               accept="image/png,image/jpeg,image/webp"
               className="sr-only"
-              onChange={(
-                event,
-              ) =>
-                handleFile(
-                  event.target
-                    .files?.[0],
-                )
-              }
+              onChange={(event) => handleFile(event.target.files?.[0])}
             />
-
           </label>
 
           {selectedFile && (
             <div className="mt-4 flex items-center justify-between rounded-xl bg-neutral-50 px-3 py-2">
-
               <div className="min-w-0">
-
                 <p className="truncate text-xs font-black text-neutral-700">
-                  {
-                    selectedFile.name
-                  }
+                  {selectedFile.name}
                 </p>
 
                 <p className="mt-1 text-[10px] text-neutral-400">
-                  {(
-                    selectedFile.size /
-                    1024 /
-                    1024
-                  ).toFixed(2)}{" "}
-                  MB
+                  {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
                 </p>
-
               </div>
 
               <button
                 type="button"
-                onClick={
-                  clear
-                }
+                onClick={clear}
                 aria-label="إزالة الصورة المحددة"
                 className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-400 hover:bg-surface"
               >
                 <X className="h-4 w-4" />
               </button>
-
             </div>
           )}
 
@@ -299,13 +194,8 @@ export function VisualSearch() {
 
           <button
             type="button"
-            onClick={
-              searchImage
-            }
-            disabled={
-              !selectedFile ||
-              searching
-            }
+            onClick={searchImage}
+            disabled={!selectedFile || searching}
             className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand text-sm font-black text-white disabled:cursor-not-allowed disabled:bg-neutral-300"
           >
             {searching ? (
@@ -320,13 +210,10 @@ export function VisualSearch() {
               </>
             )}
           </button>
-
         </section>
 
         <section className="rounded-2xl border border-neutral-200 bg-surface p-5 shadow-sm">
-
           <div className="flex items-center justify-between gap-4">
-
             <div>
               <p className="text-[10px] font-black uppercase tracking-[0.16em] text-brand">
                 نتائج البحث بالصورة
@@ -337,21 +224,16 @@ export function VisualSearch() {
               </h2>
             </div>
 
-            {results.length >
-              0 && (
+            {results.length > 0 && (
               <span className="rounded-full bg-info-surface px-3 py-1.5 text-[10px] font-black text-brand">
                 {results.length} نتيجة
               </span>
             )}
-
           </div>
 
-          {results.length ===
-          0 ? (
+          {results.length === 0 ? (
             <div className="flex min-h-[360px] items-center justify-center">
-
               <div className="max-w-sm text-center">
-
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-neutral-50 text-neutral-300">
                   <Camera className="h-7 w-7" />
                 </div>
@@ -363,95 +245,62 @@ export function VisualSearch() {
                 <p className="mt-2 text-sm leading-6 text-neutral-400">
                   ستظهر هنا المنتجات الأقرب بصريًا إلى الصورة المرفوعة.
                 </p>
-
               </div>
-
             </div>
           ) : (
             <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-
-              {results.map(
-                (result) => (
-                  <Link
-                    key={
-                      result.id
-                    }
-                    href={`/shop/products/${encodeURIComponent(
-                      result.productId,
-                    )}`}
-                    className="group overflow-hidden rounded-2xl border border-neutral-200 bg-surface transition hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-lg"
-                  >
-
-                    <div className="relative flex aspect-square items-center justify-center bg-neutral-50">
-
-                      {result.image ? (
-                        <Image
-                          src={
-                            result.image
-                          }
-                          alt={
-                            result.productName
-                          }
-                          fill
-                          sizes="(max-width: 640px) 50vw, (max-width: 1280px) 50vw, 33vw"
-                          className="object-contain p-7 transition group-hover:scale-105"
-                        />
-                      ) : (
-                        <Camera className="h-8 w-8 text-neutral-300" />
-                      )}
-
-                    </div>
-
-                    <div className="p-4">
-
-                      <div className="flex items-center justify-between gap-2">
-
-                        <span className="text-[10px] font-black text-brand">
-                          {
-                            result.brand
-                          }
-                        </span>
-
-                        <span className="rounded-full bg-success-surface px-2 py-1 text-[9px] font-black text-success-700">
-                          {
-                            result.similarity
-                          }% تطابق
-                        </span>
-
-                      </div>
-
-                      <h3 className="mt-2 line-clamp-2 text-sm font-black leading-5 text-foreground">
-                        {
-                          result.productName
-                        }
-                      </h3>
-
-                      <p className="mt-1 text-[10px] text-neutral-400">
-                        {
-                          result.category
-                        }
-                      </p>
-
-                      <LocalizedPrice
-                        amountUSD={
-                          result.price
-                        }
-                        className="mt-3 block text-lg font-black text-brand-ink"
+              {results.map((result) => (
+                <Link
+                  key={result.id}
+                  href={`/admin/products/${encodeURIComponent(
+                    result.productId,
+                  )}`}
+                  className="group overflow-hidden rounded-2xl border border-neutral-200 bg-surface transition hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-lg"
+                >
+                  <div className="relative flex aspect-square items-center justify-center bg-neutral-50">
+                    {result.image ? (
+                      <Image
+                        src={result.image}
+                        alt={result.productName}
+                        fill
+                        sizes="(max-width: 640px) 50vw, (max-width: 1280px) 50vw, 33vw"
+                        className="object-contain p-7 transition group-hover:scale-105"
                       />
+                    ) : (
+                      <Camera className="h-8 w-8 text-neutral-300" />
+                    )}
+                  </div>
 
+                  <div className="p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-black text-brand">
+                        {result.brand}
+                      </span>
+
+                      <span className="rounded-full bg-success-surface px-2 py-1 text-[9px] font-black text-success-700">
+                        {result.similarity}% تطابق
+                      </span>
                     </div>
 
-                  </Link>
-                ),
-              )}
+                    <h3 className="mt-2 line-clamp-2 text-sm font-black leading-5 text-foreground">
+                      {result.productName}
+                    </h3>
 
+                    <p className="mt-1 text-[10px] text-neutral-400">
+                      {result.category}
+                    </p>
+
+                    <LocalizedPrice
+                      amountUSD={result.price}
+                      className="mt-3 block text-lg font-black text-brand-ink"
+                    />
+                  </div>
+                </Link>
+              ))}
             </div>
           )}
-
         </section>
-
       </div>
-
     </div>
   );
 }

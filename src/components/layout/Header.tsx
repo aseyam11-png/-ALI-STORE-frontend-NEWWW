@@ -7,7 +7,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Camera,
   Heart,
   MessageCircle,
   Search,
@@ -29,7 +28,7 @@ function HeaderSearch({ mobile = false }: { mobile?: boolean }) {
     const query = value.trim();
     router.push(
       query
-        ? ("/shop/products?q=" + encodeURIComponent(query)) as Route
+        ? (("/shop/products?q=" + encodeURIComponent(query)) as Route)
         : ("/shop/products" as Route),
     );
   };
@@ -142,16 +141,6 @@ export function Header() {
 
             <span className="hidden sm:inline-flex">
               <ActionButton
-                href="/shop/visual-search"
-                label="البحث بالصور"
-                active={pathname.startsWith("/shop/visual-search")}
-              >
-                <Camera className="h-4 w-4" />
-              </ActionButton>
-            </span>
-
-            <span className="hidden sm:inline-flex">
-              <ActionButton
                 href="/shop/ask-ali"
                 label="اسأل علي"
                 active={pathname.startsWith("/shop/ask-ali")}
@@ -199,7 +188,10 @@ export function Header() {
             <ActionButton
               href="/shop/cart"
               label={"السلة تحتوي على " + cartCount + " منتج"}
-              active={pathname.startsWith("/shop/cart") || pathname.startsWith("/shop/checkout")}
+              active={
+                pathname.startsWith("/shop/cart") ||
+                pathname.startsWith("/shop/checkout")
+              }
             >
               <ShoppingCart className="h-4 w-4" />
               <AnimatePresence>
@@ -256,12 +248,6 @@ export function Header() {
                     بحث سريع
                   </span>
                   <div className="flex items-center gap-3">
-                    <Link
-                      href="/shop/visual-search"
-                      className="text-label font-medium text-brand hover:underline"
-                    >
-                      البحث بصورة
-                    </Link>
                     <Link
                       href="/shop/ask-ali"
                       className="text-label font-medium text-brand hover:underline"

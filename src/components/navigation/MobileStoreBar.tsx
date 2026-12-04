@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { Route } from "next";
 import { usePathname } from "next/navigation";
-import { Heart, Home, Search, ShoppingBag, Camera } from "lucide-react";
+import { Heart, Home, Search, ShoppingBag } from "lucide-react";
 
 import { useCartStore } from "@/stores/cart-store";
 import { useWishlistStore } from "@/stores/wishlist-store";
@@ -18,7 +18,6 @@ type MobileNavItem = {
 const items: readonly MobileNavItem[] = [
   { href: "/", label: "الرئيسية", icon: Home },
   { href: "/shop/products", label: "المنتجات", icon: Search },
-  { href: "/shop/visual-search", label: "بحث بالصورة", icon: Camera },
   { href: "/buyer/wishlist", label: "المفضلة", icon: Heart, count: "wishlist" },
   { href: "/shop/cart", label: "السلة", icon: ShoppingBag, count: "cart" },
 ];
@@ -40,7 +39,7 @@ export function MobileStoreBar() {
       aria-label="تنقل المتجر على الهاتف"
       className="fixed inset-x-0 bottom-0 z-[var(--z-sticky)] border-t border-neutral-200 bg-surface/95 px-2 pb-[env(safe-area-inset-bottom)] shadow-floating backdrop-blur-xl md:hidden"
     >
-      <div className="mx-auto grid max-w-xl grid-cols-5">
+      <div className="mx-auto grid max-w-xl grid-cols-4">
         {items.map((item) => {
           const Icon = item.icon;
           const active = isActive(item.href);

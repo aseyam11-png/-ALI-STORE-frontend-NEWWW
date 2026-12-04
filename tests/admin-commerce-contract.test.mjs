@@ -7,25 +7,33 @@ async function read(path) {
 }
 
 test("admin pricing service uses backend pricing rule endpoints", async () => {
-  const source = await read("src/features/admin/pricing/services/pricing-rule-api.service.ts");
+  const source = await read(
+    "src/features/admin/pricing/services/pricing-rule-api.service.ts",
+  );
   assert.match(source, /\/api\/v1\/admin\/pricing\/rules/);
   assert.match(source, /reprice\/product/);
 });
 
 test("admin order service uses server-side order transitions", async () => {
-  const source = await read("src/features/admin/orders/services/admin-order-api.service.ts");
+  const source = await read(
+    "src/features/admin/orders/services/admin-order-api.service.ts",
+  );
   assert.match(source, /\/api\/v1\/admin\/orders/);
   assert.match(source, /PATCH/);
 });
 
 test("admin payment service exposes reconciliation and COD operations", async () => {
-  const source = await read("src/features/admin/payments/services/admin-payment-api.service.ts");
+  const source = await read(
+    "src/features/admin/payments/services/admin-payment-api.service.ts",
+  );
   assert.match(source, /reconcile/);
   assert.match(source, /cod\/collect/);
 });
 
 test("customer notifications use persistent backend endpoints", async () => {
-  const source = await read("src/features/notifications/services/notification-api.service.ts");
+  const source = await read(
+    "src/features/notifications/services/notification-api.service.ts",
+  );
   assert.match(source, /\/api\/v1\/notifications\/me/);
   assert.match(source, /notifications/);
   assert.match(source, /numericId/);
@@ -40,15 +48,23 @@ test("admin finance screen does not use the local finance store", async () => {
 test("warehouse route does not contain fake inventory and forwards to canonical admin fulfillment", async () => {
   const source = await read("src/app/(warehouse)/warehouse/page.tsx");
   assert.match(source, /redirect\(["']\/admin\/shipments["']\)/);
-  assert.doesNotMatch(source, /94,700|Primary Fulfillment Center|LOW STOCK|Recent movements/);
+  assert.doesNotMatch(
+    source,
+    /94,700|Primary Fulfillment Center|LOW STOCK|Recent movements/,
+  );
   assert.doesNotMatch(source, /useState|useMemo/);
 });
 
 test("recommendations are sourced from the live catalog and do not expose supplier pricing", async () => {
-  const source = await read("src/features/recommendations/services/recommendations.service.ts");
+  const source = await read(
+    "src/features/recommendations/services/recommendations.service.ts",
+  );
   assert.match(source, /getProducts/);
   assert.match(source, /inStockOnly:\s*true/);
-  assert.doesNotMatch(source, /MOCK_RECOMMENDATIONS|supplierPrice|@\/mocks\/products/);
+  assert.doesNotMatch(
+    source,
+    /MOCK_RECOMMENDATIONS|supplierPrice|@\/mocks\/products/,
+  );
 });
 
 test("Next image configuration supports the configured media backend", async () => {
@@ -63,7 +79,6 @@ test("frontend environment contract documents the optional media backend", async
   assert.match(source, /NEXT_PUBLIC_MEDIA_BASE_URL/);
 });
 
-
 test("direct cart replacement rejects duplicate product lines", async () => {
   const source = await read("src/features/cart/services/cart-api.service.ts");
   assert.match(source, /method:\s*"PUT"/);
@@ -74,12 +89,20 @@ test("direct cart replacement rejects duplicate product lines", async () => {
 
 test("cart UI mutates an exact product + variant line", async () => {
   const source = await read("src/app/(shop)/shop/cart/page.tsx");
-  assert.match(source, /handleQuantityChange\([\s\S]*item\.productId[\s\S]*item\.variantId/);
-  assert.match(source, /handleRemove\([\s\S]*item\.productId[\s\S]*item\.variantId/);
+  assert.match(
+    source,
+    /handleQuantityChange\([\s\S]*item\.productId[\s\S]*item\.variantId/,
+  );
+  assert.match(
+    source,
+    /handleRemove\([\s\S]*item\.productId[\s\S]*item\.variantId/,
+  );
 });
 
 test("shipping address frontend contract matches persisted backend fields", async () => {
-  const source = await read("src/features/addresses/services/address-api.service.ts");
+  const source = await read(
+    "src/features/addresses/services/address-api.service.ts",
+  );
   assert.match(source, /recipientName/);
   assert.match(source, /phone/);
   assert.match(source, /building/);
@@ -89,7 +112,9 @@ test("shipping address frontend contract matches persisted backend fields", asyn
 });
 
 test("autocomplete and search suggestions use the live catalog instead of mock products", async () => {
-  const autocomplete = await read("src/features/search/services/autocomplete.service.ts");
+  const autocomplete = await read(
+    "src/features/search/services/autocomplete.service.ts",
+  );
   const search = await read("src/features/search/services/search.service.ts");
   assert.match(autocomplete, /getProducts/);
   assert.match(search, /getProducts/);
@@ -107,15 +132,18 @@ test("smart autocomplete handles asynchronous backend suggestions outside render
   assert.doesNotMatch(source, /setTrackedDebouncedValue/);
 });
 
-
 test("live B2C mapping preserves backend availability", async () => {
-  const source = await read("src/features/products/services/b2c-product.mapper.ts");
+  const source = await read(
+    "src/features/products/services/b2c-product.mapper.ts",
+  );
   assert.match(source, /stock:\s*product\.availableQuantity/);
   assert.doesNotMatch(source, /stock:\s*0\s*,/);
 });
 
 test("product actions format totals using product currency", async () => {
-  const source = await read("src/components/commerce/product/ProductActions.tsx");
+  const source = await read(
+    "src/components/commerce/product/ProductActions.tsx",
+  );
   assert.match(source, /formatCurrency\(subtotal,\s*product\.currency\)/);
   assert.doesNotMatch(source, /formatSAR\(subtotal\)/);
 });
@@ -139,10 +167,13 @@ test("product cards use backend cart mutations and shared wishlist behavior", as
   assert.doesNotMatch(wishlist, /useSession\(\)/);
 });
 
-
 test("product detail does not fabricate variants or delivery tiers", async () => {
-  const service = await read("src/features/products/services/product.service.ts");
-  const mapper = await read("src/features/products/services/b2c-product.mapper.ts");
+  const service = await read(
+    "src/features/products/services/product.service.ts",
+  );
+  const mapper = await read(
+    "src/features/products/services/b2c-product.mapper.ts",
+  );
   assert.match(service, /variants:\s*\[\]/);
   assert.match(service, /priceTiers:\s*\[\]/);
   assert.match(service, /shippingMethods:\s*\[\]/);
@@ -152,7 +183,9 @@ test("product detail does not fabricate variants or delivery tiers", async () =>
 });
 
 test("storefront category navigation uses the live backend category adapter", async () => {
-  const adapter = await read("src/features/catalog/services/category-api.service.ts");
+  const adapter = await read(
+    "src/features/catalog/services/category-api.service.ts",
+  );
   const page = await read("src/app/(shop)/shop/categories/[slug]/page.tsx");
   const hero = await read("src/components/commerce/HomeHero.tsx");
   const grid = await read("src/components/commerce/CategoryGrid.tsx");
@@ -177,12 +210,13 @@ test("frontend price rendering never assumes a currency when the backend did not
 });
 
 test("recommendation card uses backend cart mutation and real image data", async () => {
-  const source = await read("src/components/commerce/recommendations/RecommendationCard.tsx");
+  const source = await read(
+    "src/components/commerce/recommendations/RecommendationCard.tsx",
+  );
   assert.match(source, /addBackendCartItem/);
   assert.match(source, /product\.image/);
   assert.doesNotMatch(source, /formatSAR/);
 });
-
 
 test("customer product cards do not create one session request per card render", async () => {
   const files = [
@@ -200,7 +234,9 @@ test("customer product cards do not create one session request per card render",
 });
 
 test("live product detail contract does not fabricate variants or shipping estimates", async () => {
-  const source = await read("src/features/products/services/product.service.ts");
+  const source = await read(
+    "src/features/products/services/product.service.ts",
+  );
   assert.match(source, /variants:\s*\[\]/);
   assert.match(source, /shippingMethods:\s*\[\]/);
   assert.match(source, /priceTiers:\s*\[\]/);
@@ -209,7 +245,9 @@ test("live product detail contract does not fabricate variants or shipping estim
 });
 
 test("catalog category service is backed by the backend category API", async () => {
-  const source = await read("src/features/catalog/services/category.service.ts");
+  const source = await read(
+    "src/features/catalog/services/category.service.ts",
+  );
   assert.match(source, /\.\/category-api\.service/);
   assert.match(source, /getCategories/);
   assert.doesNotMatch(source, /categoryTree/);
@@ -218,8 +256,12 @@ test("catalog category service is backed by the backend category API", async () 
 test("support pages do not contain seeded customer, order, shipment or chat data", async () => {
   const publicSupport = await read("src/app/(support)/support/page.tsx");
   const buyerSupport = await read("src/app/(buyer)/buyer/support/page.tsx");
-  const conversation = await read("src/app/(buyer)/buyer/support/[id]/page.tsx");
-  const supportContent = await read("src/components/support/SupportCenterContent.tsx");
+  const conversation = await read(
+    "src/app/(buyer)/buyer/support/[id]/page.tsx",
+  );
+  const supportContent = await read(
+    "src/components/support/SupportCenterContent.tsx",
+  );
 
   for (const source of [
     publicSupport,
@@ -227,13 +269,13 @@ test("support pages do not contain seeded customer, order, shipment or chat data
     conversation,
     supportContent,
   ]) {
-    assert.doesNotMatch(source, /customer-001|AS-2026-10482|SHIP-1001|CHAT-1001/);
+    assert.doesNotMatch(
+      source,
+      /customer-001|AS-2026-10482|SHIP-1001|CHAT-1001/,
+    );
   }
 
-  assert.match(
-    supportContent,
-    /المحادثة المباشرة غير متصلة حاليًا/,
-  );
+  assert.match(supportContent, /المحادثة المباشرة غير متصلة حاليًا/);
 });
 
 test("protected buyer order and address pages do not request APIs before authentication", async () => {
@@ -246,10 +288,12 @@ test("protected buyer order and address pages do not request APIs before authent
   assert.match(addresses, /\/login\?next=\/buyer\/addresses/);
 });
 
-
 test("checkout displays the authoritative cart subtotal before coupon and applies the coupon to that subtotal", async () => {
   const source = await read("src/app/(shop)/shop/checkout/page.tsx");
-  assert.match(source, /const cartSubtotal\s*=\s*serverCartTotal\s*\?\?\s*subtotal/);
+  assert.match(
+    source,
+    /const cartSubtotal\s*=\s*serverCartTotal\s*\?\?\s*subtotal/,
+  );
   assert.match(source, /amountUSD=\{cartSubtotal\}/);
   assert.match(source, /amountUSD=\{total\}/);
   assert.doesNotMatch(source, /amountUSD=\{serverCartTotal \?\? total\}/);
@@ -265,17 +309,13 @@ test("checkout clears the local cart after successful order creation before paym
   assert.ok(paymentIndex > clearIndex);
 });
 
-
 test("customer notification state has no seeded data and is hydrated from backend", async () => {
   const store = await read("src/stores/notification-store.ts");
   const provider = await read("src/components/providers.tsx");
   const bell = await read("src/components/notifications/NotificationBell.tsx");
 
   assert.match(store, /notifications:\s*\[\]/);
-  assert.doesNotMatch(
-    store,
-    /NOTIF-1001|customer-001|AS-2026-10482|CHAT-1001/,
-  );
+  assert.doesNotMatch(store, /NOTIF-1001|customer-001|AS-2026-10482|CHAT-1001/);
   assert.match(provider, /getMyNotifications/);
   assert.match(provider, /replaceNotifications/);
   assert.match(bell, /markNotificationAsRead/);
@@ -303,7 +343,9 @@ test("admin support routes do not expose seeded conversation data", async () => 
 
 test("search query contract exposes only backend-supported sort values", async () => {
   const types = await read("src/features/search/types/search-query.types.ts");
-  const query = await read("src/features/search/services/search-query.service.ts");
+  const query = await read(
+    "src/features/search/services/search-query.service.ts",
+  );
   const api = await read("src/features/search/services/search-api.service.ts");
 
   assert.doesNotMatch(types, /\| "rating"\| "reviews"\| "discount"/);
@@ -314,11 +356,12 @@ test("search query contract exposes only backend-supported sort values", async (
 });
 
 test("product detail retains the complete backend image gallery", async () => {
-  const source = await read("src/features/products/services/b2c-product.mapper.ts");
+  const source = await read(
+    "src/features/products/services/b2c-product.mapper.ts",
+  );
   assert.match(source, /Array\.isArray\(product\.images\)/);
   assert.match(source, /product\.images\.map/);
 });
-
 
 test("logout clears customer-only client state after the backend session is terminated", async () => {
   const session = await read("src/features/auth/session.ts");
@@ -332,9 +375,10 @@ test("logout clears customer-only client state after the backend session is term
   assert.match(provider, /replaceNotifications\(\[\]\)/);
 });
 
-
 test("catalog filter UI resolves category slugs to numeric backend ids before querying products", async () => {
-  const source = await read("src/components/commerce/products/ProductsPageContent.tsx");
+  const source = await read(
+    "src/components/commerce/products/ProductsPageContent.tsx",
+  );
   assert.match(source, /categoryIdForApi/);
   assert.match(source, /getProducts\(filters\)/);
   assert.match(source, /categoryId:\s*categoryIdForApi/);
@@ -342,8 +386,12 @@ test("catalog filter UI resolves category slugs to numeric backend ids before qu
 });
 
 test("catalog filter UI sends brand ids rather than unsupported brand names", async () => {
-  const source = await read("src/components/commerce/products/ProductsPageContent.tsx");
-  const service = await read("src/features/products/services/product.service.ts");
+  const source = await read(
+    "src/components/commerce/products/ProductsPageContent.tsx",
+  );
+  const service = await read(
+    "src/features/products/services/product.service.ts",
+  );
   assert.match(source, /brandIdForApi/);
   assert.match(source, /brandOptions\.map/);
   assert.match(source, /item\.id/);
@@ -352,7 +400,9 @@ test("catalog filter UI sends brand ids rather than unsupported brand names", as
 });
 
 test("product service rejects non-numeric category and brand filters", async () => {
-  const source = await read("src/features/products/services/product.service.ts");
+  const source = await read(
+    "src/features/products/services/product.service.ts",
+  );
   assert.match(source, /requireFilterId/);
   assert.match(source, /\$\{field\} must use the backend numeric identifier/);
   assert.match(source, /field: "categoryId" \| "brand"/);
@@ -362,16 +412,23 @@ test("product service rejects non-numeric category and brand filters", async () 
 
 test("related products use the backend category id contract", async () => {
   const page = await read("src/app/(shop)/shop/products/[id]/page.tsx");
-  const service = await read("src/features/products/services/product.service.ts");
+  const service = await read(
+    "src/features/products/services/product.service.ts",
+  );
   assert.match(page, /productDetails\.category\?\.id/);
   assert.match(service, /numericCategoryId/);
-  assert.match(service, /params\.set\("category", String\(numericCategoryId\)\)/);
+  assert.match(
+    service,
+    /params\.set\("category", String\(numericCategoryId\)\)/,
+  );
   assert.doesNotMatch(service, /params\.set\("categorySlug"/);
 });
 
 test("product detail review UI uses the live review API and not the removed moderation store", async () => {
   const page = await read("src/app/(shop)/shop/products/[id]/page.tsx");
-  const reviews = await read("src/components/commerce/reviews/LiveProductReviews.tsx");
+  const reviews = await read(
+    "src/components/commerce/reviews/LiveProductReviews.tsx",
+  );
   assert.match(page, /components\/commerce\/reviews\/ProductReviews/);
   assert.match(reviews, /getProductReviews/);
   assert.match(reviews, /addProductReview/);
@@ -406,7 +463,6 @@ test("review legacy local store and summary are removed", async () => {
     /ENOENT|no such file/i,
   );
 });
-
 
 test("shipments are consolidated into order operations while preserving the old route", async () => {
   const orders = await read("src/app/(admin)/admin/orders/page.tsx");
@@ -445,7 +501,8 @@ test("admin navigation contains only consolidated live modules", async () => {
 
 test("shared storefront header exposes the core discovery actions without changing routes", async () => {
   const header = await read("src/components/layout/Header.tsx");
-  assert.match(header, /\/shop\/visual-search/);
+  assert.doesNotMatch(header, /\/shop\/visual-search|البحث بالصور|Camera/);
+  assert.match(header, /SmartAutocomplete/);
   assert.match(header, /\/buyer\/wishlist/);
   assert.match(header, /\/shop\/cart/);
   assert.match(header, /NotificationBell/);
@@ -459,7 +516,6 @@ test("storefront purchase pages use the shared visual token system", async () =>
     "src/app/(shop)/shop/cart/page.tsx",
     "src/app/(shop)/shop/checkout/page.tsx",
     "src/app/(shop)/shop/deals/page.tsx",
-    "src/app/(shop)/shop/visual-search/page.tsx",
     "src/components/commerce/product/ProductInfo.tsx",
   ];
 
@@ -476,7 +532,8 @@ test("product detail does not show a fake zero rating", async () => {
   assert.match(source, /لا توجد تقييمات بعد/);
   const dictionary = await read("src/lib/i18n/dictionary.ts");
   assert.match(dictionary, /noReviews:\s*\{\s*ar:\s*"لا توجد تقييمات بعد"/);
-  const ratingOccurrences = source.match(/product\.rating\.toFixed\(1\)/g) ?? [];
+  const ratingOccurrences =
+    source.match(/product\.rating\.toFixed\(1\)/g) ?? [];
   assert.equal(ratingOccurrences.length, 1);
   assert.ok(
     source.indexOf("product.reviewCount > 0") <
