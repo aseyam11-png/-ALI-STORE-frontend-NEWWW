@@ -1,0 +1,49 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+async function read(path) {
+  return readFile(path, "utf8");
+}
+
+test("product creation loads brand options from the backend brand API", async () => {
+  const service = await read(
+    "src/features/admin/products/services/admin-product-api.service.ts",
+  );
+  const page = await read("src/app/(admin)/admin/products/new/page.tsx");
+
+  assert.match(service, /\/api\/v1\/brands/);
+  assert.match(service, /getAdminProductBrands/);
+  assert.match(page, /getAdminProductBrands/);
+  assert.match(page, /العلامة التجارية \(اختياري\)/);
+});
+
+test("product creation only offers active suppliers enabled for fulfillment", async () => {
+  const service = await read(
+    "src/features/admin/products/services/admin-product-api.service.ts",
+  );
+  const page = await read("src/app/(admin)/admin/products/new/page.tsx");
+
+  assert.match(service, /\/api\/v1\/admin\/suppliers\?page=/);
+  assert.match(service, /supplier\.status === "ACTIVE"/);
+  assert.match(service, /supplier\.fulfillmentEnabled === true/);
+  assert.match(page, /getAdminProductSuppliers/);
+  assert.match(page, /المورد المرتبط \(اختياري\)/);
+  assert.match(page, /supplierSku/);
+  assert.match(page, /supplierCost/);
+});
+
+test("product creation remains a SAR draft and keeps supplier linkage optional", async () => {
+  const page = await read("src/app/(admin)/admin/products/new/page.tsx");
+
+  assert.match(page, /currency: "SAR"/);
+  assert.match(page, /DRAFT/);
+  assert.match(page, /setSupplierId\(nextSupplierId\)/);
+  assert.match(page, /supplierId !== undefined && !supplierSku\.trim\(\)/);
+  assert.doesNotMatch(page, /mockBrands|fakeSuppliers|MOCK_SUPPLIERS/);
+});
+
+test("product creation route remains inside the admin route group", async () => {
+  const layout = await read("src/app/(admin)/layout.tsx");
+  assert.match(layout, /AdminRouteGuard/);
+});
