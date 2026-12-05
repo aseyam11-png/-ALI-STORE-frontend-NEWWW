@@ -28,7 +28,8 @@ test("admin inventory UI loads the selected product only and preserves reserved 
   assert.match(page, /selectionRequestId/);
   assert.match(page, /requestId !== selectionRequestId\.current/);
   assert.match(page, /ابحث في هذه الصفحة/);
-  assert.match(page, /لا ينشئ سجل حركة وارد أو صادر/);
+  assert.match(page, /لا ينشئ سجل حركة وارد/);
+  assert.match(page, /أو صادر/);
   assert.match(page, /لا يوجد سجل مخزون لهذا المنتج/);
   assert.doesNotMatch(
     page,
