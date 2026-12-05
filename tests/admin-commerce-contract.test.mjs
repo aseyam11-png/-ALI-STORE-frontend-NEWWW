@@ -464,16 +464,15 @@ test("review legacy local store and summary are removed", async () => {
   );
 });
 
-test("shipments are consolidated into order operations while preserving the old route", async () => {
-  const orders = await read("src/app/(admin)/admin/orders/page.tsx");
+test("shipments have a dedicated operations workspace backed by admin orders", async () => {
   const shipments = await read("src/app/(admin)/admin/shipments/page.tsx");
   const dashboard = await read("src/app/(admin)/admin/page.tsx");
-  assert.match(orders, /الشحنات/);
-  assert.match(orders, /order\.shipments\.map/);
-  assert.match(shipments, /redirect\(["']\/admin\/orders["']\)/);
-  assert.match(dashboard, /الطلبات والشحن/);
+  assert.match(shipments, /getAdminOrders/);
+  assert.match(shipments, /updateAdminShipmentStatus/);
+  assert.match(shipments, /allowed\\[row\\.shipment\\.status\\]/);
+  assert.match(shipments, /window\\.confirm/);
+  assert.match(dashboard, /href: "\\/admin\\/shipments"/);
 });
-
 test("support is consolidated into the admin dashboard instead of keeping an unavailable full page", async () => {
   const support = await read("src/app/(admin)/admin/support/page.tsx");
   const dashboard = await read("src/app/(admin)/admin/page.tsx");
@@ -494,7 +493,7 @@ test("admin navigation contains only consolidated live modules", async () => {
   assert.match(shell, /href: "\/admin\/finance"/);
   assert.match(shell, /href: "\/admin\/fulfillment"/);
   assert.doesNotMatch(shell, /href: "\/admin\/reviews"/);
-  assert.doesNotMatch(shell, /href: "\/admin\/shipments"/);
+  assert.match(shell, /href: "\/admin\/shipments"/);
   assert.doesNotMatch(shell, /href: "\/admin\/support"/);
   assert.doesNotMatch(shell, /href: "\/system"/);
 });
