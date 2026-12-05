@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   Boxes,
@@ -62,6 +62,7 @@ export default function AdminInventoryPage() {
   const [missingInventory, setMissingInventory] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const selectionRequestId = useRef(0);
 
   async function loadProducts(nextPage: number) {
     setLoadingProducts(true);
@@ -101,6 +102,7 @@ export default function AdminInventoryPage() {
   }, []);
 
   async function inspectInventory(product: AdminProduct) {
+    const requestId = ++selectionRequestId.current;
     setSelectedProduct(product);
     setInventory(null);
     setMissingInventory(false);
@@ -111,17 +113,19 @@ export default function AdminInventoryPage() {
 
     try {
       const result = await getAdminInventory(product.id);
+      if (requestId !== selectionRequestId.current) return;
       setInventory(result);
       setQuantity(String(result.quantity));
       setThreshold(String(result.lowStockThreshold));
     } catch (err) {
+      if (requestId !== selectionRequestId.current) return;
       if (isMissingAdminInventory(err)) {
         setMissingInventory(true);
       } else {
         setError(err instanceof Error ? err.message : "تعذر تحميل سجل المخزون.");
       }
     } finally {
-      setLoadingInventory(false);
+      if (requestId === selectionRequestId.current) setLoadingInventory(false);
     }
   }
 
@@ -241,7 +245,7 @@ export default function AdminInventoryPage() {
                   <input
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
-                    placeholder="ابحث بالاسم أو رقم المنتج أو SKU"
+                    placeholder="ابحث في هذه الصفحة بالاسم أو رقم المنتج أو SKU"
                     className="h-11 w-full rounded-xl border border-neutral-200 bg-surface ps-10 pe-3 text-body-sm text-foreground outline-none transition focus:border-primary-300 focus:ring-2 focus:ring-primary-100"
                   />
                 </label>
