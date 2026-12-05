@@ -469,9 +469,9 @@ test("shipments have a dedicated operations workspace backed by admin orders", a
   const dashboard = await read("src/app/(admin)/admin/page.tsx");
   assert.match(shipments, /getAdminOrders/);
   assert.match(shipments, /updateAdminShipmentStatus/);
-  assert.match(shipments, /allowed\\[row\\.shipment\\.status\\]/);
-  assert.match(shipments, /window\\.confirm/);
-  assert.match(dashboard, /href: "\\/admin\\/shipments"/);
+  assert.ok(shipments.includes("allowed[row.shipment.status]"));
+  assert.ok(shipments.includes("window.confirm"));
+  assert.ok(dashboard.includes('href: "/admin/shipments"'));
 });
 test("support is consolidated into the admin dashboard instead of keeping an unavailable full page", async () => {
   const support = await read("src/app/(admin)/admin/support/page.tsx");
