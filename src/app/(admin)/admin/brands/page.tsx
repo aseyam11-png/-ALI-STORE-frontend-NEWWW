@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { Award, Pencil, Plus, RefreshCcw, Save, X } from "lucide-react";
+import { Award, Pencil, RefreshCcw, Save, X } from "lucide-react";
 
 import { AdminShell } from "@/components/layout/AdminShell";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
