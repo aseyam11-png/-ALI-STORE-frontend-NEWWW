@@ -16,7 +16,10 @@ import {
 } from "@/features/admin/notifications/services/admin-notification-api.service";
 
 function fullName(customer: AdminCustomer) {
-  return [customer.firstName, customer.lastName].filter(Boolean).join(" ") || customer.email;
+  return (
+    [customer.firstName, customer.lastName].filter(Boolean).join(" ") ||
+    customer.email
+  );
 }
 
 export default function AdminNotificationsPage() {
@@ -28,7 +31,8 @@ export default function AdminNotificationsPage() {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
-  const [sentNotification, setSentNotification] = useState<AdminNotification | null>(null);
+  const [sentNotification, setSentNotification] =
+    useState<AdminNotification | null>(null);
 
   async function refreshCustomers() {
     setLoading(true);
@@ -45,7 +49,9 @@ export default function AdminNotificationsPage() {
           : "",
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "تعذر تحميل قائمة العملاء.");
+      setError(
+        err instanceof Error ? err.message : "تعذر تحميل قائمة العملاء.",
+      );
     } finally {
       setLoading(false);
     }
@@ -67,7 +73,10 @@ export default function AdminNotificationsPage() {
         );
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : "تعذر تحميل قائمة العملاء.");
+        if (active)
+          setError(
+            err instanceof Error ? err.message : "تعذر تحميل قائمة العملاء.",
+          );
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -81,7 +90,12 @@ export default function AdminNotificationsPage() {
     const needle = customerSearch.trim().toLocaleLowerCase("ar");
     if (!needle) return customers;
     return customers.filter((customer) =>
-      [customer.id, fullName(customer), customer.email, customer.phoneNumber ?? ""]
+      [
+        customer.id,
+        fullName(customer),
+        customer.email,
+        customer.phoneNumber ?? "",
+      ]
         .join(" ")
         .toLocaleLowerCase("ar")
         .includes(needle),
@@ -121,9 +135,12 @@ export default function AdminNotificationsPage() {
       return;
     }
 
-    if (!window.confirm(
-      `سيتم إرسال هذا الإشعار إلى ${fullName(selectedCustomer)} (${selectedCustomer.email}) فقط. هل تريد المتابعة؟`,
-    )) return;
+    if (
+      !window.confirm(
+        `سيتم إرسال هذا الإشعار إلى ${fullName(selectedCustomer)} (${selectedCustomer.email}) فقط. هل تريد المتابعة؟`,
+      )
+    )
+      return;
 
     setSending(true);
     try {
@@ -136,7 +153,11 @@ export default function AdminNotificationsPage() {
       setTitle("");
       setMessage("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "تعذر إرسال الإشعار. لم يتم تأكيد الحفظ.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "تعذر إرسال الإشعار. لم يتم تأكيد الحفظ.",
+      );
     } finally {
       setSending(false);
     }
@@ -156,7 +177,10 @@ export default function AdminNotificationsPage() {
               disabled={loading}
               className="inline-flex h-10 items-center gap-2 rounded-xl border border-neutral-200 bg-surface px-4 text-body-sm font-medium text-neutral-700 transition hover:border-primary-200 hover:bg-primary-50 hover:text-brand disabled:opacity-50"
             >
-              <RefreshCcw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
+              <RefreshCcw
+                className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                aria-hidden="true"
+              />
               تحديث العملاء
             </button>
           }
@@ -164,25 +188,42 @@ export default function AdminNotificationsPage() {
 
         <div className="container-shell space-y-6 py-8">
           {error ? (
-            <div role="alert" className="rounded-xl border border-danger-100 bg-danger-surface p-4 text-body-sm font-medium text-danger-700">
+            <div
+              role="alert"
+              className="rounded-xl border border-danger-100 bg-danger-surface p-4 text-body-sm font-medium text-danger-700"
+            >
               {error}
             </div>
           ) : null}
           {sentNotification ? (
-            <div role="status" className="rounded-xl border border-success-100 bg-success-surface p-4">
+            <div
+              role="status"
+              className="rounded-xl border border-success-100 bg-success-surface p-4"
+            >
               <div className="flex items-center gap-2 text-body-sm font-bold text-success-700">
                 <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
                 تم حفظ الإشعار وإرساله إلى حساب العميل المحدد.
               </div>
               <p className="mt-2 text-caption text-success-700">
-                رقم الإشعار #{sentNotification.id} · المستلم #{sentNotification.userId} · {sentNotification.createdAt}
+                رقم الإشعار #{sentNotification.id} · المستلم #
+                {sentNotification.userId} · {sentNotification.createdAt}
               </p>
             </div>
           ) : null}
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <AdminMetricCard icon={Users} label="عملاء مفعّلون" value={String(customers.length)} detail="المصدر: حسابات العملاء في Backend" />
-            <AdminMetricCard icon={Bell} label="حد الرسالة" value="1000" detail="حرف كحد أقصى حسب مخطط قاعدة البيانات" />
+            <AdminMetricCard
+              icon={Users}
+              label="عملاء مفعّلون"
+              value={String(customers.length)}
+              detail="المصدر: حسابات العملاء في Backend"
+            />
+            <AdminMetricCard
+              icon={Bell}
+              label="حد الرسالة"
+              value="1000"
+              detail="حرف كحد أقصى حسب مخطط قاعدة البيانات"
+            />
           </div>
 
           <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.8fr)]">
@@ -192,13 +233,22 @@ export default function AdminNotificationsPage() {
                   <Send className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 className="text-h3 font-bold text-foreground">إشعار فردي</h2>
-                  <p className="mt-1 text-caption text-muted-foreground">لا يوجد إرسال جماعي أو جدولة في عقد الخادم الحالي.</p>
+                  <h2 className="text-h3 font-bold text-foreground">
+                    إشعار فردي
+                  </h2>
+                  <p className="mt-1 text-caption text-muted-foreground">
+                    لا يوجد إرسال جماعي أو جدولة في عقد الخادم الحالي.
+                  </p>
                 </div>
               </div>
 
               {loading ? (
-                <div className="py-10 text-center text-body-sm text-muted-foreground" role="status">جارٍ تحميل العملاء…</div>
+                <div
+                  className="py-10 text-center text-body-sm text-muted-foreground"
+                  role="status"
+                >
+                  جارٍ تحميل العملاء…
+                </div>
               ) : customers.length === 0 ? (
                 <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-5 text-body-sm leading-6 text-muted-foreground">
                   لا توجد حسابات عملاء مفعّلة متاحة للإرسال حالياً.
@@ -209,7 +259,9 @@ export default function AdminNotificationsPage() {
                     ابحث عن العميل
                     <input
                       value={customerSearch}
-                      onChange={(event) => setCustomerSearch(event.target.value)}
+                      onChange={(event) =>
+                        setCustomerSearch(event.target.value)
+                      }
                       placeholder="الاسم أو البريد أو الهاتف أو رقم الحساب"
                       className="mt-2 h-11 w-full rounded-xl border border-neutral-200 bg-surface px-3 text-body-sm font-normal outline-none transition focus:border-primary-300 focus:ring-2 focus:ring-primary-100"
                     />
@@ -219,14 +271,17 @@ export default function AdminNotificationsPage() {
                     المستلم
                     <select
                       value={selectedCustomerId}
-                      onChange={(event) => setSelectedCustomerId(event.target.value)}
+                      onChange={(event) =>
+                        setSelectedCustomerId(event.target.value)
+                      }
                       required
                       className="mt-2 h-11 w-full rounded-xl border border-neutral-200 bg-surface px-3 text-body-sm font-normal outline-none transition focus:border-primary-300 focus:ring-2 focus:ring-primary-100"
                     >
                       <option value="">اختر عميلاً مفعّلاً</option>
                       {filteredCustomers.map((customer) => (
                         <option key={customer.id} value={customer.id}>
-                          {fullName(customer)} — {customer.email} (#{customer.id})
+                          {fullName(customer)} — {customer.email} (#
+                          {customer.id})
                         </option>
                       ))}
                     </select>
@@ -273,17 +328,34 @@ export default function AdminNotificationsPage() {
             </section>
 
             <aside className="space-y-4 rounded-2xl border border-neutral-200 bg-surface p-5 shadow-raised sm:p-6">
-              <h2 className="text-h3 font-bold text-foreground">حدود خدمة الإشعارات</h2>
+              <h2 className="text-h3 font-bold text-foreground">
+                حدود خدمة الإشعارات
+              </h2>
               <div className="space-y-3 text-body-sm leading-6 text-muted-foreground">
-                <p>يُحفظ الإشعار لمستخدم واحد عبر POST /api/v1/notifications، ولا يُعلن نجاح الإرسال إلا بعد رد الخادم.</p>
-                <p>تُعرض هنا الحسابات التي تحمل دور العميل وحالة تفعيلها فقط؛ لا تظهر حسابات الإدارة كمستلمين.</p>
-                <p>لا يوجد endpoint إداري لقراءة سجل الإشعارات المرسلة أو حذفها أو إرسالها لمجموعة؛ لذلك لا تعرض الشاشة سجلاً غير موجود.</p>
+                <p>
+                  يُحفظ الإشعار لمستخدم واحد عبر POST /api/v1/notifications، ولا
+                  يُعلن نجاح الإرسال إلا بعد رد الخادم.
+                </p>
+                <p>
+                  تُعرض هنا الحسابات التي تحمل دور العميل وحالة تفعيلها فقط؛ لا
+                  تظهر حسابات الإدارة كمستلمين.
+                </p>
+                <p>
+                  لا يوجد endpoint إداري لقراءة سجل الإشعارات المرسلة أو حذفها
+                  أو إرسالها لمجموعة؛ لذلك لا تعرض الشاشة سجلاً غير موجود.
+                </p>
               </div>
               {selectedCustomer ? (
                 <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4">
-                  <p className="text-caption text-muted-foreground">المستلم المحدد</p>
-                  <p className="mt-2 font-semibold text-foreground">{fullName(selectedCustomer)}</p>
-                  <p className="mt-1 break-all text-caption text-muted-foreground">{selectedCustomer.email}</p>
+                  <p className="text-caption text-muted-foreground">
+                    المستلم المحدد
+                  </p>
+                  <p className="mt-2 font-semibold text-foreground">
+                    {fullName(selectedCustomer)}
+                  </p>
+                  <p className="mt-1 break-all text-caption text-muted-foreground">
+                    {selectedCustomer.email}
+                  </p>
                 </div>
               ) : null}
             </aside>

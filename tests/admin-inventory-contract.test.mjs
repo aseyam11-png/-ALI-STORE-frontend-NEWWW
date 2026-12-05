@@ -7,7 +7,9 @@ async function read(path) {
 }
 
 test("admin inventory service uses the protected per-product backend contract", async () => {
-  const source = await read("src/features/admin/inventory/services/admin-inventory-api.service.ts");
+  const source = await read(
+    "src/features/admin/inventory/services/admin-inventory-api.service.ts",
+  );
   assert.match(source, /\/api\/v1\/inventory\/product/);
   assert.match(source, /method:\s*"PUT"/);
   assert.match(source, /lowStockThreshold/);
@@ -28,7 +30,10 @@ test("admin inventory UI loads the selected product only and preserves reserved 
   assert.match(page, /ابحث في هذه الصفحة/);
   assert.match(page, /لا ينشئ سجل حركة وارد أو صادر/);
   assert.match(page, /لا يوجد سجل مخزون لهذا المنتج/);
-  assert.doesNotMatch(page, /Promise\.all\(.*getAdminInventory|setInterval|setTimeout/);
+  assert.doesNotMatch(
+    page,
+    /Promise\.all\(.*getAdminInventory|setInterval|setTimeout/,
+  );
 });
 
 test("inventory is reachable from guarded admin navigation and dashboard", async () => {

@@ -7,7 +7,9 @@ async function read(path) {
 }
 
 test("admin notification service writes only through the protected single-user endpoint", async () => {
-  const source = await read("src/features/admin/notifications/services/admin-notification-api.service.ts");
+  const source = await read(
+    "src/features/admin/notifications/services/admin-notification-api.service.ts",
+  );
   assert.match(source, /\/api\/v1\/notifications/);
   assert.match(source, /method:\s*"POST"/);
   assert.match(source, /userId/);
@@ -25,7 +27,10 @@ test("admin notification UI targets enabled customer accounts and confirms befor
   assert.match(page, /sendAdminNotification/);
   assert.match(page, /sentNotification\.id/);
   assert.match(page, /لا يوجد endpoint إداري/);
-  assert.doesNotMatch(page, /mockNotifications|fakeNotifications|bulk|schedule|setInterval/);
+  assert.doesNotMatch(
+    page,
+    /mockNotifications|fakeNotifications|bulk|schedule|setInterval/,
+  );
 });
 
 test("admin notification sender is reachable from the guarded admin shell and dashboard", async () => {

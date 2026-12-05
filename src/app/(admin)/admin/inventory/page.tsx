@@ -52,7 +52,9 @@ export default function AdminInventoryPage() {
   const [totalElements, setTotalElements] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [search, setSearch] = useState("");
-  const [selectedProduct, setSelectedProduct] = useState<AdminProduct | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<AdminProduct | null>(
+    null,
+  );
   const [inventory, setInventory] = useState<AdminInventory | null>(null);
   const [quantity, setQuantity] = useState("");
   const [threshold, setThreshold] = useState("");
@@ -74,7 +76,9 @@ export default function AdminInventoryPage() {
       setTotalElements(result.totalElements);
       setTotalPages(result.totalPages);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "تعذر تحميل قائمة المنتجات.");
+      setError(
+        err instanceof Error ? err.message : "تعذر تحميل قائمة المنتجات.",
+      );
     } finally {
       setLoadingProducts(false);
     }
@@ -91,7 +95,10 @@ export default function AdminInventoryPage() {
         setTotalPages(result.totalPages);
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : "تعذر تحميل قائمة المنتجات.");
+        if (active)
+          setError(
+            err instanceof Error ? err.message : "تعذر تحميل قائمة المنتجات.",
+          );
       })
       .finally(() => {
         if (active) setLoadingProducts(false);
@@ -122,7 +129,9 @@ export default function AdminInventoryPage() {
       if (isMissingAdminInventory(err)) {
         setMissingInventory(true);
       } else {
-        setError(err instanceof Error ? err.message : "تعذر تحميل سجل المخزون.");
+        setError(
+          err instanceof Error ? err.message : "تعذر تحميل سجل المخزون.",
+        );
       }
     } finally {
       if (requestId === selectionRequestId.current) setLoadingInventory(false);
@@ -144,7 +153,9 @@ export default function AdminInventoryPage() {
       return;
     }
     if (nextQuantity < inventory.reservedQuantity) {
-      setError(`لا يمكن جعل الكمية أقل من المحجوز حالياً (${inventory.reservedQuantity}).`);
+      setError(
+        `لا يمكن جعل الكمية أقل من المحجوز حالياً (${inventory.reservedQuantity}).`,
+      );
       return;
     }
 
@@ -166,7 +177,9 @@ export default function AdminInventoryPage() {
       setThreshold(String(updated.lowStockThreshold));
       setNotice("تم تحديث الرصيد وحدّ التنبيه في الخادم.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "رفض الخادم تحديث المخزون.");
+      setError(
+        err instanceof Error ? err.message : "رفض الخادم تحديث المخزون.",
+      );
     } finally {
       setSaving(false);
     }
@@ -207,7 +220,10 @@ export default function AdminInventoryPage() {
               disabled={loadingProducts}
               className="inline-flex h-10 items-center gap-2 rounded-xl border border-neutral-200 bg-surface px-4 text-body-sm font-medium text-neutral-700 transition hover:border-primary-200 hover:bg-primary-50 hover:text-brand disabled:opacity-50"
             >
-              <RefreshCcw className={`h-4 w-4 ${loadingProducts ? "animate-spin" : ""}`} aria-hidden="true" />
+              <RefreshCcw
+                className={`h-4 w-4 ${loadingProducts ? "animate-spin" : ""}`}
+                aria-hidden="true"
+              />
               تحديث المنتجات
             </button>
           }
@@ -215,33 +231,55 @@ export default function AdminInventoryPage() {
 
         <div className="container-shell space-y-6 py-8">
           {error ? (
-            <div role="alert" className="rounded-xl border border-danger-100 bg-danger-surface p-4 text-body-sm font-medium text-danger-700">
+            <div
+              role="alert"
+              className="rounded-xl border border-danger-100 bg-danger-surface p-4 text-body-sm font-medium text-danger-700"
+            >
               {error}
             </div>
           ) : null}
           {notice ? (
-            <div role="status" className="rounded-xl border border-success-100 bg-success-surface p-4 text-body-sm font-medium text-success-700">
+            <div
+              role="status"
+              className="rounded-xl border border-success-100 bg-success-surface p-4 text-body-sm font-medium text-success-700"
+            >
               {notice}
             </div>
           ) : null}
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <AdminMetricCard icon={Boxes} label="إجمالي المنتجات" value={String(totalElements)} detail="عدد المنتجات في كتالوج الخادم" />
-            <AdminMetricCard icon={Warehouse} label="الصفحة الحالية" value={totalPages ? `${page + 1} / ${totalPages}` : "—"} detail={`حجم الصفحة ${PAGE_SIZE} منتجاً`} />
+            <AdminMetricCard
+              icon={Boxes}
+              label="إجمالي المنتجات"
+              value={String(totalElements)}
+              detail="عدد المنتجات في كتالوج الخادم"
+            />
+            <AdminMetricCard
+              icon={Warehouse}
+              label="الصفحة الحالية"
+              value={totalPages ? `${page + 1} / ${totalPages}` : "—"}
+              detail={`حجم الصفحة ${PAGE_SIZE} منتجاً`}
+            />
           </div>
 
           <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
             <section className="overflow-hidden rounded-2xl border border-neutral-200 bg-surface shadow-raised">
               <div className="space-y-4 border-b border-neutral-100 p-5 sm:p-6">
                 <div>
-                  <h2 className="text-h3 font-bold text-foreground">منتجات الكتالوج</h2>
+                  <h2 className="text-h3 font-bold text-foreground">
+                    منتجات الكتالوج
+                  </h2>
                   <p className="mt-1 text-caption text-muted-foreground">
-                    اختر منتجاً لتحميل سجل مخزونه. لا يتم إرسال طلب لكل منتج عند فتح الصفحة.
+                    اختر منتجاً لتحميل سجل مخزونه. لا يتم إرسال طلب لكل منتج عند
+                    فتح الصفحة.
                   </p>
                 </div>
                 <label className="relative block">
                   <span className="sr-only">البحث في المنتجات</span>
-                  <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" aria-hidden="true" />
+                  <Search
+                    className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400"
+                    aria-hidden="true"
+                  />
                   <input
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
@@ -277,9 +315,16 @@ export default function AdminInventoryPage() {
               </div>
 
               {loadingProducts ? (
-                <div className="p-10 text-center text-body-sm text-muted-foreground" role="status">جارٍ تحميل المنتجات…</div>
+                <div
+                  className="p-10 text-center text-body-sm text-muted-foreground"
+                  role="status"
+                >
+                  جارٍ تحميل المنتجات…
+                </div>
               ) : filteredProducts.length === 0 ? (
-                <div className="p-10 text-center text-body-sm text-muted-foreground">لا توجد منتجات مطابقة في هذه الصفحة.</div>
+                <div className="p-10 text-center text-body-sm text-muted-foreground">
+                  لا توجد منتجات مطابقة في هذه الصفحة.
+                </div>
               ) : (
                 <div className="max-h-[760px] divide-y divide-neutral-100 overflow-auto">
                   {filteredProducts.map((product) => (
@@ -288,18 +333,27 @@ export default function AdminInventoryPage() {
                       className={`flex flex-col gap-3 p-4 transition-colors sm:flex-row sm:items-center sm:justify-between ${selectedProduct?.id === product.id ? "bg-primary-50/70" : "hover:bg-neutral-50"}`}
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-body-sm font-semibold text-foreground">{product.name}</p>
+                        <p className="truncate text-body-sm font-semibold text-foreground">
+                          {product.name}
+                        </p>
                         <p className="mt-1 text-caption text-muted-foreground">
-                          #{product.id} · {product.sku} · {product.supplierName ?? "غير مربوط بمورد"}
+                          #{product.id} · {product.sku} ·{" "}
+                          {product.supplierName ?? "غير مربوط بمورد"}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => void inspectInventory(product)}
-                        disabled={saving || (loadingInventory && selectedProduct?.id === product.id)}
+                        disabled={
+                          saving ||
+                          (loadingInventory &&
+                            selectedProduct?.id === product.id)
+                        }
                         className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-neutral-200 bg-surface px-3 text-caption font-semibold text-neutral-700 transition hover:border-primary-200 hover:text-brand disabled:opacity-50"
                       >
-                        {loadingInventory && selectedProduct?.id === product.id ? "جارٍ التحميل…" : "فحص المخزون"}
+                        {loadingInventory && selectedProduct?.id === product.id
+                          ? "جارٍ التحميل…"
+                          : "فحص المخزون"}
                       </button>
                     </article>
                   ))}
@@ -313,9 +367,13 @@ export default function AdminInventoryPage() {
                   <Warehouse className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <h2 className="truncate text-h3 font-bold text-foreground">{selectedTitle}</h2>
+                  <h2 className="truncate text-h3 font-bold text-foreground">
+                    {selectedTitle}
+                  </h2>
                   <p className="mt-1 text-caption text-muted-foreground">
-                    {selectedProduct ? `رقم المنتج #${selectedProduct.id}` : "بيانات المخزون تظهر بعد اختيار منتج"}
+                    {selectedProduct
+                      ? `رقم المنتج #${selectedProduct.id}`
+                      : "بيانات المخزون تظهر بعد اختيار منتج"}
                   </p>
                 </div>
               </div>
@@ -325,51 +383,116 @@ export default function AdminInventoryPage() {
                   اختر منتجاً من القائمة لقراءة رصيده الحالي.
                 </div>
               ) : loadingInventory ? (
-                <div className="p-12 text-center text-body-sm text-muted-foreground" role="status">جارٍ تحميل سجل المخزون…</div>
+                <div
+                  className="p-12 text-center text-body-sm text-muted-foreground"
+                  role="status"
+                >
+                  جارٍ تحميل سجل المخزون…
+                </div>
               ) : missingInventory ? (
                 <div className="space-y-3 p-6">
                   <div className="flex items-center gap-2 text-warning-700">
                     <AlertTriangle className="h-5 w-5" aria-hidden="true" />
-                    <p className="font-semibold">لا يوجد سجل مخزون لهذا المنتج.</p>
+                    <p className="font-semibold">
+                      لا يوجد سجل مخزون لهذا المنتج.
+                    </p>
                   </div>
                   <p className="text-body-sm leading-6 text-muted-foreground">
-                    لم ينشئ الخادم سجل المخزون أو لم يعده لهذا المنتج. لم ننشئ كمية افتراضية ولم نعتبر المنتج متاحاً للبيع.
+                    لم ينشئ الخادم سجل المخزون أو لم يعده لهذا المنتج. لم ننشئ
+                    كمية افتراضية ولم نعتبر المنتج متاحاً للبيع.
                   </p>
                 </div>
               ) : inventory ? (
                 <div className="space-y-5 p-5 sm:p-6">
                   <div className="grid gap-3 sm:grid-cols-3">
-                    <Metric label="الرصيد الحالي" value={String(inventory.quantity)} />
-                    <Metric label="محجوز للطلبات" value={String(inventory.reservedQuantity)} />
-                    <Metric label="متاح" value={String(inventory.availableQuantity)} />
+                    <Metric
+                      label="الرصيد الحالي"
+                      value={String(inventory.quantity)}
+                    />
+                    <Metric
+                      label="محجوز للطلبات"
+                      value={String(inventory.reservedQuantity)}
+                    />
+                    <Metric
+                      label="متاح"
+                      value={String(inventory.availableQuantity)}
+                    />
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
                     <AdminStatusPill
-                      label={inventory.availability === "IN_STOCK" ? "متوفر" : inventory.availability === "OUT_OF_STOCK" ? "نفد المخزون" : "حالة غير معروفة"}
-                      tone={inventory.availability === "IN_STOCK" ? "success" : inventory.availability === "OUT_OF_STOCK" ? "danger" : "warning"}
+                      label={
+                        inventory.availability === "IN_STOCK"
+                          ? "متوفر"
+                          : inventory.availability === "OUT_OF_STOCK"
+                            ? "نفد المخزون"
+                            : "حالة غير معروفة"
+                      }
+                      tone={
+                        inventory.availability === "IN_STOCK"
+                          ? "success"
+                          : inventory.availability === "OUT_OF_STOCK"
+                            ? "danger"
+                            : "warning"
+                      }
                     />
-                    {inventory.isLowStock ? <AdminStatusPill label="مخزون منخفض" tone="warning" /> : null}
-                    {inventory.inventoryDiscrepancy ? <AdminStatusPill label="تعارض بيانات المورد" tone="danger" /> : null}
+                    {inventory.isLowStock ? (
+                      <AdminStatusPill label="مخزون منخفض" tone="warning" />
+                    ) : null}
+                    {inventory.inventoryDiscrepancy ? (
+                      <AdminStatusPill
+                        label="تعارض بيانات المورد"
+                        tone="danger"
+                      />
+                    ) : null}
                   </div>
 
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <ReadOnly label="مصدر الرصيد" value={sourceLabel(inventory.source)} />
-                    <ReadOnly label="آخر مزامنة" value={formatDate(inventory.lastSyncedAt)} />
-                    <ReadOnly label="كمية المورد المبلّغ عنها" value={inventory.supplierReportedQuantity == null ? "غير متاحة" : String(inventory.supplierReportedQuantity)} />
-                    <ReadOnly label="حد التنبيه الحالي" value={String(inventory.lowStockThreshold)} />
+                    <ReadOnly
+                      label="مصدر الرصيد"
+                      value={sourceLabel(inventory.source)}
+                    />
+                    <ReadOnly
+                      label="آخر مزامنة"
+                      value={formatDate(inventory.lastSyncedAt)}
+                    />
+                    <ReadOnly
+                      label="كمية المورد المبلّغ عنها"
+                      value={
+                        inventory.supplierReportedQuantity == null
+                          ? "غير متاحة"
+                          : String(inventory.supplierReportedQuantity)
+                      }
+                    />
+                    <ReadOnly
+                      label="حد التنبيه الحالي"
+                      value={String(inventory.lowStockThreshold)}
+                    />
                   </div>
 
                   <div className="rounded-2xl border border-neutral-200 bg-neutral-50/70 p-4">
                     <div className="flex items-start gap-2">
-                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-neutral-500" aria-hidden="true" />
+                      <AlertTriangle
+                        className="mt-0.5 h-4 w-4 shrink-0 text-neutral-500"
+                        aria-hidden="true"
+                      />
                       <p className="text-caption leading-6 text-muted-foreground">
-                        تحديث الكمية يستبدل الرصيد الحالي ولا ينشئ سجل حركة وارد أو صادر. لا يمكن خفض الرصيد إلى أقل من الكمية المحجوزة للطلبات.
+                        تحديث الكمية يستبدل الرصيد الحالي ولا ينشئ سجل حركة وارد
+                        أو صادر. لا يمكن خفض الرصيد إلى أقل من الكمية المحجوزة
+                        للطلبات.
                       </p>
                     </div>
                     <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                      <Field label="الرصيد الجديد" value={quantity} onChange={setQuantity} />
-                      <Field label="حد التنبيه عند الانخفاض" value={threshold} onChange={setThreshold} />
+                      <Field
+                        label="الرصيد الجديد"
+                        value={quantity}
+                        onChange={setQuantity}
+                      />
+                      <Field
+                        label="حد التنبيه عند الانخفاض"
+                        value={threshold}
+                        onChange={setThreshold}
+                      />
                     </div>
                     <button
                       type="button"
@@ -398,7 +521,9 @@ export default function AdminInventoryPage() {
           </div>
 
           <p className="text-caption leading-6 text-muted-foreground">
-            حدود البيانات الحالية: واجهة الـBackend تدعم قراءة مخزون منتج واحد وتحديثه فقط. لا يوجد endpoint جماعي للجرد أو سجل حركات أو تنبيهات مخزون مجمّعة؛ لذلك لا تعرض هذه الصفحة أرقاماً مجمّعة غير متاحة.
+            حدود البيانات الحالية: واجهة الـBackend تدعم قراءة مخزون منتج واحد
+            وتحديثه فقط. لا يوجد endpoint جماعي للجرد أو سجل حركات أو تنبيهات
+            مخزون مجمّعة؛ لذلك لا تعرض هذه الصفحة أرقاماً مجمّعة غير متاحة.
           </p>
         </div>
       </main>
@@ -410,7 +535,9 @@ function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border border-neutral-100 bg-neutral-50/70 p-3">
       <p className="text-caption text-muted-foreground">{label}</p>
-      <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{value}</p>
+      <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">
+        {value}
+      </p>
     </div>
   );
 }
@@ -419,12 +546,18 @@ function ReadOnly({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0 rounded-xl border border-neutral-100 p-3">
       <p className="text-caption text-muted-foreground">{label}</p>
-      <p className="mt-2 break-words text-body-sm font-semibold text-foreground">{value}</p>
+      <p className="mt-2 break-words text-body-sm font-semibold text-foreground">
+        {value}
+      </p>
     </div>
   );
 }
 
-function Field({ label, value, onChange }: {
+function Field({
+  label,
+  value,
+  onChange,
+}: {
   label: string;
   value: string;
   onChange: (value: string) => void;
