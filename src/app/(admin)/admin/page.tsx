@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   ShoppingBag,
   Star,
+  Users,
 } from "lucide-react";
 
 import { AdminShell } from "@/components/layout/AdminShell";
@@ -22,6 +23,12 @@ const management = [
     title: "المنتجات",
     description: "إدارة الكتالوج الحي والبيانات القادمة من المورد.",
     icon: Package,
+  },
+  {
+    href: "/admin/customers",
+    title: "العملاء",
+    description: "عرض حسابات العملاء وحالة تفعيلها من بيانات الخادم.",
+    icon: Users,
   },
   {
     href: "/admin/orders",
@@ -75,7 +82,7 @@ export default function AdminPage() {
               </span>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {management.map((item) => {
                 const Icon = item.icon;
                 return (
