@@ -36,3 +36,42 @@ export async function requeueFulfillmentTaskAfterSupplierConfirmation(
     },
   );
 }
+
+
+export type ConfirmSupplierAcceptedInput = {
+  supplierOrderId: string;
+  carrier?: string;
+  trackingNumber?: string;
+};
+
+export async function confirmSupplierAcceptedFulfillmentTask(
+  taskId: number,
+  input: ConfirmSupplierAcceptedInput,
+): Promise<void> {
+  if (!Number.isInteger(taskId) || taskId < 1) {
+    throw new Error("Invalid fulfillment task id");
+  }
+
+  const supplierOrderId = input.supplierOrderId.trim();
+  const carrier = input.carrier?.trim() ?? "";
+  const trackingNumber = input.trackingNumber?.trim() ?? "";
+
+  if (!supplierOrderId || supplierOrderId.length > 255) {
+    throw new Error("Supplier order id is required and must not exceed 255 characters");
+  }
+  if (carrier.length > 100 || trackingNumber.length > 100) {
+    throw new Error("Carrier and tracking number must not exceed 100 characters");
+  }
+
+  await apiClient.requestData<void>(
+    `/api/v1/admin/fulfillment/tasks/${taskId}/supplier-accepted`,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        supplierOrderId,
+        ...(carrier ? { carrier } : {}),
+        ...(trackingNumber ? { trackingNumber } : {}),
+      }),
+    },
+  );
+}
