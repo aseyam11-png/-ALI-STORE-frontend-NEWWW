@@ -102,20 +102,19 @@ export default function AdminNotificationsPage() {
     );
   }, [customers, customerSearch]);
 
-  useEffect(() => {
-    if (
-      selectedCustomerId &&
-      !filteredCustomers.some(
-        (customer) => String(customer.id) === selectedCustomerId,
-      )
-    ) {
-      setSelectedCustomerId("");
-    }
-  }, [filteredCustomers, selectedCustomerId]);
-
-  const selectedCustomer = filteredCustomers.find(
+  const selectedCustomer = customers.find(
     (customer) => String(customer.id) === selectedCustomerId,
   );
+
+  const customerOptions = useMemo(() => {
+    if (
+      !selectedCustomer ||
+      filteredCustomers.some((customer) => customer.id === selectedCustomer.id)
+    ) {
+      return filteredCustomers;
+    }
+    return [selectedCustomer, ...filteredCustomers];
+  }, [filteredCustomers, selectedCustomer]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -278,7 +277,7 @@ export default function AdminNotificationsPage() {
                       className="mt-2 h-11 w-full rounded-xl border border-neutral-200 bg-surface px-3 text-body-sm font-normal outline-none transition focus:border-primary-300 focus:ring-2 focus:ring-primary-100"
                     >
                       <option value="">اختر عميلاً مفعّلاً</option>
-                      {filteredCustomers.map((customer) => (
+                      {customerOptions.map((customer) => (
                         <option key={customer.id} value={customer.id}>
                           {fullName(customer)} — {customer.email} (#
                           {customer.id})
