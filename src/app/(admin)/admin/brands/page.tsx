@@ -23,6 +23,7 @@ export default function AdminBrandsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const brandsWithLogo = brands.filter((brand) => Boolean(brand.logoUrl)).length;
 
   async function refresh() {
     setLoading(true);
@@ -113,7 +114,7 @@ export default function AdminBrandsPage() {
           {notice ? <div role="status" className="mb-5 rounded-xl border border-success-100 bg-success-surface p-4 text-body-sm font-medium text-success-700">{notice}</div> : null}
           <div className="grid gap-4 sm:grid-cols-2">
             <AdminMetricCard icon={Award} label="العلامات المسجلة" value={String(brands.length)} detail="من قاعدة البيانات" />
-            <AdminMetricCard icon={Award} label="مرتبطة بكتالوج المتجر" value={String(brands.length)} />
+            <AdminMetricCard icon={Award} label="لها شعار مسجل" value={String(brandsWithLogo)} />
           </div>
 
           <section className="mt-7 rounded-2xl border border-neutral-200 bg-surface p-5 shadow-raised sm:p-6">
