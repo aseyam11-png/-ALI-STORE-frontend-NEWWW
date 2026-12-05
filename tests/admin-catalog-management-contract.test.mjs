@@ -7,7 +7,9 @@ async function read(path) {
 }
 
 test("brand management uses existing backend list/create/update contracts without destructive delete", async () => {
-  const service = await read("src/features/admin/brands/services/admin-brand-api.service.ts");
+  const service = await read(
+    "src/features/admin/brands/services/admin-brand-api.service.ts",
+  );
   const page = await read("src/app/(admin)/admin/brands/page.tsx");
   assert.match(service, /\/api\/v1\/brands/);
   assert.match(service, /method:\s*"POST"/);
@@ -20,7 +22,9 @@ test("brand management uses existing backend list/create/update contracts withou
 });
 
 test("category management uses backend create/partial-update/status contracts", async () => {
-  const service = await read("src/features/admin/categories/services/admin-category-api.service.ts");
+  const service = await read(
+    "src/features/admin/categories/services/admin-category-api.service.ts",
+  );
   const page = await read("src/app/(admin)/admin/categories/page.tsx");
   assert.match(service, /\/api\/v1\/categories/);
   assert.match(service, /method:\s*"POST"/);
@@ -32,7 +36,10 @@ test("category management uses backend create/partial-update/status contracts", 
   assert.match(page, /setAdminCategoryActive/);
   assert.match(page, /countDescendants/);
   assert.match(page, /window\.confirm/);
-  assert.doesNotMatch(page, /mockCategories|fakeCategories|deleteAdminCategory/);
+  assert.doesNotMatch(
+    page,
+    /mockCategories|fakeCategories|deleteAdminCategory/,
+  );
 });
 
 test("category and brand modules are reachable from admin navigation and dashboard", async () => {

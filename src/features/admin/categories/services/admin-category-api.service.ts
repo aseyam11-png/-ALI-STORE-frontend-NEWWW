@@ -29,14 +29,19 @@ export async function getAdminCategories(): Promise<AdminCategory[]> {
   return apiClient.requestData<AdminCategory[]>("/api/v1/categories");
 }
 
-export async function createAdminCategory(input: CreateAdminCategoryInput): Promise<AdminCategory> {
+export async function createAdminCategory(
+  input: CreateAdminCategoryInput,
+): Promise<AdminCategory> {
   return apiClient.requestData<AdminCategory>("/api/v1/categories", {
     method: "POST",
     body: JSON.stringify(input),
   });
 }
 
-export async function updateAdminCategory(id: number, input: UpdateAdminCategoryInput): Promise<AdminCategory> {
+export async function updateAdminCategory(
+  id: number,
+  input: UpdateAdminCategoryInput,
+): Promise<AdminCategory> {
   if (!Number.isInteger(id) || id < 1) throw new Error("Invalid category id");
   return apiClient.requestData<AdminCategory>(`/api/v1/categories/${id}`, {
     method: "PATCH",
@@ -44,7 +49,10 @@ export async function updateAdminCategory(id: number, input: UpdateAdminCategory
   });
 }
 
-export async function setAdminCategoryActive(id: number, active: boolean): Promise<AdminCategory> {
+export async function setAdminCategoryActive(
+  id: number,
+  active: boolean,
+): Promise<AdminCategory> {
   if (!Number.isInteger(id) || id < 1) throw new Error("Invalid category id");
   return apiClient.requestData<AdminCategory>(
     `/api/v1/categories/${id}/status?active=${String(active)}`,

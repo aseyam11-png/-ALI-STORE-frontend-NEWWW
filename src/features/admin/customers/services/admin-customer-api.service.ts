@@ -18,7 +18,9 @@ export async function getAdminCustomers(): Promise<AdminCustomer[]> {
  * The backend exposes a reversible status toggle. Keep role changes out of
  * this customer workflow: ALI STORE has Customer/Admin actors only.
  */
-export async function toggleAdminCustomerStatus(id: number): Promise<AdminCustomer> {
+export async function toggleAdminCustomerStatus(
+  id: number,
+): Promise<AdminCustomer> {
   if (!Number.isInteger(id) || id < 1) throw new Error("Invalid customer id");
   return apiClient.requestData<AdminCustomer>(
     `/api/v1/admin/users/${id}/toggle-status`,

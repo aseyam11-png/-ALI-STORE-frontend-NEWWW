@@ -7,7 +7,9 @@ async function read(path) {
 }
 
 test("admin coupon service uses the real coupon endpoints and supported mutations", async () => {
-  const source = await read("src/features/admin/coupons/services/admin-coupon-api.service.ts");
+  const source = await read(
+    "src/features/admin/coupons/services/admin-coupon-api.service.ts",
+  );
   assert.match(source, /\/api\/v1\/coupons/);
   assert.match(source, /toggle-status/);
   assert.match(source, /method:\s*"POST"/);
@@ -29,7 +31,9 @@ test("admin coupon screen is backed by backend data and sends the LocalDateTime 
 });
 
 test("fulfillment service requires the backend's exact manual confirmation token", async () => {
-  const source = await read("src/features/admin/fulfillment/services/admin-fulfillment-api.service.ts");
+  const source = await read(
+    "src/features/admin/fulfillment/services/admin-fulfillment-api.service.ts",
+  );
   assert.match(source, /\/api\/v1\/admin\/fulfillment\/tasks\/attention/);
   assert.match(source, /\/requeue/);
   assert.match(source, /SUPPLIER_CONFIRMED_NOT_ACCEPTED/);
@@ -41,7 +45,9 @@ test("fulfillment UI requires explicit human confirmation before requeueing exte
   assert.match(source, /window\.confirm/);
   assert.match(source, /requeueFulfillmentTaskAfterSupplierConfirmation/);
   assert.match(source, /lastError/);
-  const service = await read("src/features/admin/fulfillment/services/admin-fulfillment-api.service.ts");
+  const service = await read(
+    "src/features/admin/fulfillment/services/admin-fulfillment-api.service.ts",
+  );
   assert.match(service, /RECONCILIATION_REQUIRED/);
   assert.doesNotMatch(source, /setInterval|setTimeout|automatic.*retry/i);
 });

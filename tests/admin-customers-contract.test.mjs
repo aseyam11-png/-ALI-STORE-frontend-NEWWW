@@ -7,7 +7,9 @@ async function read(path) {
 }
 
 test("admin customer service uses the protected backend user endpoints", async () => {
-  const source = await read("src/features/admin/customers/services/admin-customer-api.service.ts");
+  const source = await read(
+    "src/features/admin/customers/services/admin-customer-api.service.ts",
+  );
   assert.match(source, /\/api\/v1\/admin\/users/);
   assert.match(source, /toggle-status/);
   assert.match(source, /method:\s*"PATCH"/);

@@ -54,7 +54,8 @@ const management = [
   {
     href: "/admin/fulfillment",
     title: "مهام التنفيذ",
-    description: "مراجعة المهام الفاشلة ومعالجة الحالات التي تتطلب مطابقة المورد.",
+    description:
+      "مراجعة المهام الفاشلة ومعالجة الحالات التي تتطلب مطابقة المورد.",
     icon: ClipboardList,
   },
   {
@@ -116,10 +117,17 @@ export default function AdminPage() {
                       <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-neutral-100 text-neutral-700 transition-colors duration-200 group-hover:bg-primary-50 group-hover:text-brand">
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </span>
-                      <ArrowLeft className="h-4 w-4 text-neutral-300 transition group-hover:-translate-x-1 group-hover:text-brand" aria-hidden="true" />
+                      <ArrowLeft
+                        className="h-4 w-4 text-neutral-300 transition group-hover:-translate-x-1 group-hover:text-brand"
+                        aria-hidden="true"
+                      />
                     </div>
-                    <h3 className="mt-5 text-body-lg font-bold text-foreground">{item.title}</h3>
-                    <p className="mt-2 text-body-sm leading-6 text-muted-foreground">{item.description}</p>
+                    <h3 className="mt-5 text-body-lg font-bold text-foreground">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-body-sm leading-6 text-muted-foreground">
+                      {item.description}
+                    </p>
                   </Link>
                 );
               })}
@@ -135,14 +143,28 @@ export default function AdminPage() {
                 المزايا غير المتاحة تبقى واضحة
               </h2>
               <p className="mt-2 text-body-sm leading-6 text-muted-foreground">
-                لا يتم اختلاق مؤشرات أو محادثات أو مراقبة نظام من واجهة الإدارة. أي وظيفة غير مدعومة بعقد Backend حقيقي تظهر كحالة واضحة بدل بيانات وهمية.
+                لا يتم اختلاق مؤشرات أو محادثات أو مراقبة نظام من واجهة الإدارة.
+                أي وظيفة غير مدعومة بعقد Backend حقيقي تظهر كحالة واضحة بدل
+                بيانات وهمية.
               </p>
             </div>
 
             <div className="mt-5 grid gap-3 md:grid-cols-3">
-              <StatusCard icon={Star} title="مراجعة التقييمات" description="تظهر APIs الخاصة بتقييمات العملاء، لكن لا توجد حاليًا طابور Moderation إداري حقيقي." />
-              <StatusCard icon={LifeBuoy} title="الدعم" description="لا توجد محادثات دعم محفوظة على الخادم يمكن للواجهة عرضها كبيانات حقيقية." />
-              <StatusCard icon={ShieldCheck} title="المراقبة" description="المراقبة التشغيلية تحتاج endpoint فعليًا للـuptime والـlatency وحالات الصيانة." />
+              <StatusCard
+                icon={Star}
+                title="مراجعة التقييمات"
+                description="تظهر APIs الخاصة بتقييمات العملاء، لكن لا توجد حاليًا طابور Moderation إداري حقيقي."
+              />
+              <StatusCard
+                icon={LifeBuoy}
+                title="الدعم"
+                description="لا توجد محادثات دعم محفوظة على الخادم يمكن للواجهة عرضها كبيانات حقيقية."
+              />
+              <StatusCard
+                icon={ShieldCheck}
+                title="المراقبة"
+                description="المراقبة التشغيلية تحتاج endpoint فعليًا للـuptime والـlatency وحالات الصيانة."
+              />
             </div>
           </section>
         </div>
@@ -164,7 +186,9 @@ function StatusCard({
     <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4 transition-colors duration-200 hover:border-neutral-300 hover:bg-surface">
       <Icon className="h-5 w-5 text-neutral-500" aria-hidden="true" />
       <h3 className="mt-4 text-body-sm font-bold text-foreground">{title}</h3>
-      <p className="mt-1 text-caption leading-5 text-muted-foreground">{description}</p>
+      <p className="mt-1 text-caption leading-5 text-muted-foreground">
+        {description}
+      </p>
     </div>
   );
 }
