@@ -104,7 +104,7 @@ test("release gate: admin navigation contains only live operational modules", ()
     "/admin/orders",
     "/admin/pricing",
     "/admin/finance",
-    "/warehouse",
+    "/admin/fulfillment",
   ];
 
   for (const route of requiredRoutes) {
