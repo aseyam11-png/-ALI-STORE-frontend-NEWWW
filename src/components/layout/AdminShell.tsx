@@ -8,7 +8,6 @@ import {
   BarChart3,
   FolderTree,
   Camera,
-  Boxes,
   ClipboardList,
   ChevronLeft,
   ChevronRight,
