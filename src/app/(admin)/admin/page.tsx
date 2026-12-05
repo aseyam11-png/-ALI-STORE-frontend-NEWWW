@@ -6,6 +6,7 @@ import {
   Award,
   FolderTree,
   BarChart3,
+  Bell,
   ClipboardList,
   CreditCard,
   LifeBuoy,
@@ -27,6 +28,12 @@ const management = [
     title: "المنتجات",
     description: "إدارة الكتالوج الحي والبيانات القادمة من المورد.",
     icon: Package,
+  },
+  {
+    href: "/admin/notifications",
+    title: "إشعارات العملاء",
+    description: "إرسال إشعار محفوظ إلى حساب عميل مفعّل واحد.",
+    icon: Bell,
   },
   {
     href: "/admin/inventory",
