@@ -6,18 +6,18 @@ async function read(path) {
   return readFile(path, "utf8");
 }
 
-test("admin shipment client updates only a persisted shipment status", async () => {
-  const source = await read(
+test("admin shipment client uses the protected shipment status transition endpoint", async () => {
+  const service = await read(
     "src/features/admin/shipments/services/admin-shipment-api.service.ts",
   );
-  assert.match(source, /\/api\/v1\/shipments\/\$\{id\}\/status/);
-  assert.match(source, /method:\s*"PATCH"/);
-  assert.match(source, /encodeURIComponent\(status\)/);
-  assert.match(source, /Invalid shipment id/);
+  assert.match(service, /\/api\/v1\/shipments\/\$\{id\}\/status/);
+  assert.match(service, /method:\s*"PATCH"/);
+  assert.match(service, /encodeURIComponent\(status\)/);
+  assert.match(service, /Invalid shipment id/);
 });
 
-test("admin order workspace mirrors backend shipment transition state machine", async () => {
-  const page = await read("src/app/(admin)/admin/orders/page.tsx");
+test("shipment workspace mirrors the backend transition state machine", async () => {
+  const page = await read("src/app/(admin)/admin/shipments/page.tsx");
   assert.match(page, /PENDING:\s*\["PROCESSING",\s*"CANCELLED"\]/);
   assert.match(page, /PROCESSING:\s*\["SHIPPED",\s*"IN_TRANSIT",\s*"CANCELLED"\]/);
   assert.match(page, /SHIPPED:\s*\["IN_TRANSIT",\s*"DELIVERED",\s*"CANCELLED"\]/);
@@ -25,15 +25,22 @@ test("admin order workspace mirrors backend shipment transition state machine", 
   assert.match(page, /DELIVERED:\s*\[\]/);
   assert.match(page, /CANCELLED:\s*\[\]/);
   assert.match(page, /shipmentStatusOptions\[shipment\.status\]/);
-  assert.match(page, /updateAdminShipmentStatus/);
+  assert.match(page, /getAdminOrders/);
+  assert.match(page, /shipmentRows/);
 });
 
-test("shipment cancellation and delivery require confirmation and refresh order aggregates", async () => {
-  const page = await read("src/app/(admin)/admin/orders/page.tsx");
+test("shipment cancellation and delivery require confirmation and reload order aggregates", async () => {
+  const page = await read("src/app/(admin)/admin/shipments/page.tsx");
   assert.match(page, /window\.confirm/);
   assert.match(page, /إلغاء الشحنة انتقال نهائي/);
-  assert.match(page, /قد يجعل الطلب كله/);
-  assert.match(page, /await refresh\(\)/);
+  assert.match(page, /قد يصبح الطلب كله/);
+  assert.match(page, /getAdminOrders\(page, PAGE_SIZE\)/);
   assert.match(page, /updatingShipmentId/);
-  assert.match(page, /disabled=\{[\s\S]*updatingShipmentId/);
+  assert.doesNotMatch(page, /setInterval|setTimeout|automatic.*retry/i);
+});
+
+test("shipment workspace does not offer unsupported manual shipment creation", async () => {
+  const page = await read("src/app/(admin)/admin/shipments/page.tsx");
+  assert.match(page, /لا توفر واجهة الخادم الحالية إنشاء شحنة عامة/);
+  assert.doesNotMatch(page, /createShipment|createAdminShipment|method:\s*"POST"/);
 });
