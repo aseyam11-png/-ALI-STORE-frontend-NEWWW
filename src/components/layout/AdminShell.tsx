@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  FolderTree,
   Camera,
   Boxes,
   ClipboardList,
@@ -21,6 +22,7 @@ import {
   ShoppingBag,
   Tag,
   Store,
+  Award,
   Users,
   X,
 } from "lucide-react";
@@ -31,6 +33,8 @@ const adminNav = [
   { label: "لوحة التحكم", href: "/admin", icon: LayoutDashboard },
   { label: "المنتجات", href: "/admin/products", icon: Package },
   { label: "العملاء", href: "/admin/customers", icon: Users },
+  { label: "التصنيفات", href: "/admin/categories", icon: FolderTree },
+  { label: "العلامات التجارية", href: "/admin/brands", icon: Award },
   { label: "القسائم والخصومات", href: "/admin/coupons", icon: Tag },
   {
     label: "البحث بالصورة",
