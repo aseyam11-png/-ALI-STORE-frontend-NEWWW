@@ -30,7 +30,9 @@ test("supplier integration UI is read-only and does not expose the supplier API 
 });
 
 test("supplier inventory sync is a guarded manual operation with explicit side-effect confirmation", async () => {
-  const service = await read("src/features/admin/inventory/services/admin-inventory-api.service.ts");
+  const service = await read(
+    "src/features/admin/inventory/services/admin-inventory-api.service.ts",
+  );
   const page = await read("src/app/(admin)/admin/suppliers/page.tsx");
   assert.match(service, /\/api\/v1\/admin\/inventory\/sync\//);
   assert.match(service, /method:\s*"POST"/);
