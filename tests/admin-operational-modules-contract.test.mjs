@@ -41,7 +41,8 @@ test("fulfillment UI requires explicit human confirmation before requeueing exte
   assert.match(source, /window\.confirm/);
   assert.match(source, /requeueFulfillmentTaskAfterSupplierConfirmation/);
   assert.match(source, /lastError/);
-  assert.match(source, /RECONCILIATION_REQUIRED/);
+  const service = await read("src/features/admin/fulfillment/services/admin-fulfillment-api.service.ts");
+  assert.match(service, /RECONCILIATION_REQUIRED/);
   assert.doesNotMatch(source, /setInterval|setTimeout|automatic.*retry/i);
 });
 
