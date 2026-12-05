@@ -47,6 +47,7 @@ const adminNav = [
     icon: Camera,
   },
   { label: "الطلبات والشحن", href: "/admin/orders", icon: ShoppingBag },
+  { label: "إدارة الشحنات", href: "/admin/shipments", icon: Truck },
   { label: "التسعير", href: "/admin/pricing", icon: BarChart3 },
   { label: "المدفوعات", href: "/admin/finance", icon: CreditCard },
   { label: "التنفيذ", href: "/admin/fulfillment", icon: ClipboardList },
