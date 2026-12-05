@@ -24,18 +24,18 @@ test("shipment workspace mirrors the backend transition state machine", async ()
   assert.match(page, /IN_TRANSIT:\s*\["DELIVERED",\s*"CANCELLED"\]/);
   assert.match(page, /DELIVERED:\s*\[\]/);
   assert.match(page, /CANCELLED:\s*\[\]/);
-  assert.match(page, /shipmentStatusOptions\[shipment\.status\]/);
+  assert.match(page, /transitions\[shipment\.status\]/);
   assert.match(page, /getAdminOrders/);
-  assert.match(page, /shipmentRows/);
+  assert.match(page, /flatMap/);
 });
 
 test("shipment cancellation and delivery require confirmation and reload order aggregates", async () => {
   const page = await read("src/app/(admin)/admin/shipments/page.tsx");
   assert.match(page, /window\.confirm/);
-  assert.match(page, /إلغاء الشحنة انتقال نهائي/);
+  assert.match(page, /إلغاء الشحنة نهائي/);
   assert.match(page, /قد يصبح الطلب كله/);
   assert.match(page, /getAdminOrders\(page, PAGE_SIZE\)/);
-  assert.match(page, /updatingShipmentId/);
+  assert.match(page, /busyId/);
   assert.doesNotMatch(page, /setInterval|setTimeout|automatic.*retry/i);
 });
 
@@ -43,4 +43,11 @@ test("shipment workspace does not offer unsupported manual shipment creation", a
   const page = await read("src/app/(admin)/admin/shipments/page.tsx");
   assert.match(page, /لا توفر واجهة الخادم الحالية إنشاء شحنة عامة/);
   assert.doesNotMatch(page, /createShipment|createAdminShipment|method:\s*"POST"/);
+});
+
+test("shipment operations route is linked from both guarded admin navigation surfaces", async () => {
+  const shell = await read("src/components/layout/AdminShell.tsx");
+  const dashboard = await read("src/app/(admin)/admin/page.tsx");
+  assert.match(shell, /\/admin\/shipments/);
+  assert.match(dashboard, /\/admin\/shipments/);
 });
