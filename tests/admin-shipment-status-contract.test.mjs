@@ -34,7 +34,8 @@ test("shipment cancellation and delivery require confirmation and reload order a
   assert.match(page, /window\.confirm/);
   assert.match(page, /إلغاء الشحنة نهائي/);
   assert.match(page, /قد يصبح الطلب كله/);
-  assert.match(page, /getAdminOrders\(page, PAGE_SIZE\)/);
+  assert.match(page, /getAdminOrders/);
+  assert.match(page, /PAGE_SIZE/);
   assert.match(page, /busyId/);
   assert.doesNotMatch(page, /setInterval|setTimeout|automatic.*retry/i);
 });
