@@ -19,6 +19,10 @@ import {
   getAdminSuppliers,
   type AdminSupplier,
 } from "@/features/admin/suppliers/services/admin-supplier-api.service";
+import {
+  syncAdminSupplierInventory,
+  type SupplierInventorySyncReport,
+} from "@/features/admin/inventory/services/admin-inventory-api.service";
 
 const PAGE_SIZE = 50;
 
@@ -39,6 +43,12 @@ export default function AdminSuppliersPage() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [syncingSupplierId, setSyncingSupplierId] = useState<number | null>(null);
+  const [syncError, setSyncError] = useState("");
+  const [syncResult, setSyncResult] = useState<{
+    supplierId: number;
+    report: SupplierInventorySyncReport;
+  } | null>(null);
 
   async function loadPage(nextPage: number) {
     setLoading(true);
@@ -103,6 +113,39 @@ export default function AdminSuppliersPage() {
     (supplier) => supplier.status === "ACTIVE" && supplier.inventorySyncEnabled,
   ).length;
 
+  async function runInventorySync(supplier: AdminSupplier) {
+    if (
+      supplier.status !== "ACTIVE" ||
+      !supplier.inventorySyncEnabled ||
+      !supplier.apiBaseUrl ||
+      syncingSupplierId !== null
+    ) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `ستطلب هذه العملية بيانات المخزون من المورد "${supplier.name}" وتطبّق الكميات وتكلفة المورد على المنتجات المطابقة. قد يعاد حساب الأسعار، وقد يتحول أي منتج إلى مسودة إذا أصبحت تكلفة المورد أعلى من سعر البيع.\n\nلا تتابع إلا إذا كنت تتوقع هذه التغييرات. هل تريد بدء المزامنة الآن؟`,
+    );
+    if (!confirmed) return;
+
+    setSyncingSupplierId(supplier.id);
+    setSyncError("");
+    setError("");
+    setSyncResult(null);
+    try {
+      const report = await syncAdminSupplierInventory(supplier.id);
+      setSyncResult({ supplierId: supplier.id, report });
+    } catch (err) {
+      setSyncError(
+        err instanceof Error
+          ? err.message
+          : "تعذر تنفيذ مزامنة المورد. لم يصل تقرير نجاح من الخادم.",
+      );
+    } finally {
+      setSyncingSupplierId(null);
+    }
+  }
+
   return (
     <AdminShell>
       <main dir="rtl" className="min-h-screen bg-background">
@@ -133,6 +176,14 @@ export default function AdminSuppliersPage() {
               className="rounded-xl border border-danger-100 bg-danger-surface p-4 text-body-sm font-medium text-danger-700"
             >
               {error}
+            </div>
+          ) : null}
+          {syncError ? (
+            <div
+              role="alert"
+              className="rounded-xl border border-danger-100 bg-danger-surface p-4 text-body-sm font-medium text-danger-700"
+            >
+              {syncError}
             </div>
           ) : null}
 
@@ -277,6 +328,73 @@ export default function AdminSuppliersPage() {
                         </p>
                       </div>
                     </div>
+
+                    {supplier.status === "ACTIVE" &&
+                    supplier.inventorySyncEnabled ? (
+                      <div className="space-y-3 rounded-xl border border-warning-100 bg-warning-surface/40 p-4">
+                        <p className="text-caption leading-6 text-warning-800">
+                          المزامنة عملية تشغيلية مؤثرة: قد تحدّث الكميات والتكلفة، وتعيد التسعير، وتحول المنتج إلى مسودة عندما لا يغطي سعر البيع تكلفة المورد.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => void runInventorySync(supplier)}
+                          disabled={
+                            syncingSupplierId !== null || !supplier.apiBaseUrl
+                          }
+                          className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-warning-200 bg-surface px-4 text-body-sm font-semibold text-warning-800 transition hover:border-warning-300 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <RefreshCcw
+                            className={`h-4 w-4 ${syncingSupplierId === supplier.id ? "animate-spin" : ""}`}
+                            aria-hidden="true"
+                          />
+                          {syncingSupplierId === supplier.id
+                            ? "جارٍ جلب بيانات المورد…"
+                            : "مزامنة مخزون هذا المورد"}
+                        </button>
+                        {!supplier.apiBaseUrl ? (
+                          <p className="text-caption text-muted-foreground">
+                            لا يمكن بدء المزامنة لأن عنوان الربط غير مضبوط.
+                          </p>
+                        ) : null}
+                      </div>
+                    ) : null}
+
+                    {syncResult?.supplierId === supplier.id ? (
+                      <div
+                        role="status"
+                        className="space-y-3 rounded-xl border border-success-100 bg-success-surface p-4"
+                      >
+                        <p className="text-body-sm font-bold text-success-800">
+                          استلم الخادم تقرير المزامنة
+                        </p>
+                        <div className="grid gap-3 sm:grid-cols-4">
+                          <SyncMetric label="عناصر مستلمة" value={syncResult.report.receivedItems} />
+                          <SyncMetric label="منتجات مطابقة" value={syncResult.report.matchedProducts} />
+                          <SyncMetric label="منتجات محدّثة" value={syncResult.report.updatedProducts} />
+                          <SyncMetric label="عناصر مرفوضة" value={syncResult.report.rejectedItems} />
+                        </div>
+                        <p className="text-caption text-success-800">
+                          وقت التنفيذ: {formatDate(syncResult.report.syncedAt)}
+                        </p>
+                        {syncResult.report.errors.length > 0 ? (
+                          <div className="rounded-lg border border-warning-200 bg-surface p-3">
+                            <p className="text-body-sm font-semibold text-warning-800">
+                              ملاحظات المزامنة
+                            </p>
+                            <ul className="mt-2 list-disc space-y-1 ps-5 text-caption leading-5 text-neutral-700">
+                              {syncResult.report.errors.slice(0, 10).map((item, index) => (
+                                <li key={index}>{item}</li>
+                              ))}
+                            </ul>
+                            {syncResult.report.errors.length > 10 ? (
+                              <p className="mt-2 text-caption text-muted-foreground">
+                                عُرضت أول 10 ملاحظات من أصل {syncResult.report.errors.length}.
+                              </p>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </article>
                 ))}
               </div>
@@ -284,14 +402,20 @@ export default function AdminSuppliersPage() {
           </section>
 
           <p className="text-caption leading-6 text-muted-foreground">
-            هذه الشاشة للقراءة فقط. لا تعدّل عنوان API أو بيانات الربط ولا تعرض
-            حالة uptime أو صحة اتصال؛ Backend الحالي لا يوفّر فحص صحة موثوقاً، كما
-            أن تحرير apiBaseUrl يحتاج ضوابط SSRF وقائمة سماح قبل فتحه من لوحة
-            الإدارة.
+            لا تعدّل هذه الشاشة عنوان API أو بيانات الربط، ولا تعرض حالة uptime أو صحة اتصال. المزامنة اليدوية متاحة فقط للمورد النشط الذي فُعّلت له مزامنة المخزون، وتظل عناوين الربط مخفية إلى أن تكتمل ضوابط SSRF وقائمة السماح.
           </p>
         </div>
       </main>
     </AdminShell>
+  );
+}
+
+function SyncMetric({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="rounded-lg border border-success-100 bg-surface p-3">
+      <p className="text-caption text-muted-foreground">{label}</p>
+      <p className="mt-1 text-lg font-bold tabular-nums text-foreground">{value}</p>
+    </div>
   );
 }
 
