@@ -19,6 +19,7 @@ import {
   ShieldCheck,
   ShoppingBag,
   Store,
+  Users,
   X,
 } from "lucide-react";
 
@@ -27,6 +28,7 @@ import { LocalizationProvider } from "../providers/LocalizationProvider";
 const adminNav = [
   { label: "لوحة التحكم", href: "/admin", icon: LayoutDashboard },
   { label: "المنتجات", href: "/admin/products", icon: Package },
+  { label: "العملاء", href: "/admin/customers", icon: Users },
   {
     label: "البحث بالصورة",
     href: "/admin/products/visual-search",
