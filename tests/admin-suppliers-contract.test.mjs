@@ -21,7 +21,8 @@ test("supplier integration UI is read-only and does not expose the supplier API 
   assert.match(page, /fulfillmentEnabled/);
   assert.match(page, /inventorySyncEnabled/);
   assert.match(page, /supplier\.apiBaseUrl\s*\?/);
-  assert.match(page, /للقراءة فقط/);
+  assert.match(page, /مزامنة مخزون هذا المورد/);
+  assert.match(page, /syncAdminSupplierInventory/);
   assert.doesNotMatch(
     page,
     /apiBaseUrl\}\}|supplier\.apiBaseUrl\}|updateAdminSupplier|createAdminSupplier|deleteAdminSupplier/,
