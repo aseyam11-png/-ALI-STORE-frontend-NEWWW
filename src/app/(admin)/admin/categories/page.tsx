@@ -246,7 +246,7 @@ export default function AdminCategoriesPage() {
                     : `تعديل التصنيف #${editingId}`}
                 </h2>
                 <p className="mt-1 text-caption text-muted-foreground">
-                  الـSlug ينشئه الخادم تلقائياً عند تركه فارغاً.
+                  المعرّف المختصر ينشئه الخادم تلقائياً عند تركه فارغاً.
                 </p>
               </div>
               {editingId !== null ? (
