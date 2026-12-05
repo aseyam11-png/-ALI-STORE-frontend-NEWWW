@@ -23,6 +23,7 @@ import {
   Store,
   Award,
   Users,
+  Warehouse,
   X,
 } from "lucide-react";
 
@@ -31,6 +32,7 @@ import { LocalizationProvider } from "../providers/LocalizationProvider";
 const adminNav = [
   { label: "لوحة التحكم", href: "/admin", icon: LayoutDashboard },
   { label: "المنتجات", href: "/admin/products", icon: Package },
+  { label: "المخزون", href: "/admin/inventory", icon: Warehouse },
   { label: "العملاء", href: "/admin/customers", icon: Users },
   { label: "التصنيفات", href: "/admin/categories", icon: FolderTree },
   { label: "العلامات التجارية", href: "/admin/brands", icon: Award },
