@@ -8,7 +8,13 @@ import { ArrowRight, ImagePlus, PackagePlus, Save } from "lucide-react";
 
 import { AdminShell } from "@/components/layout/AdminShell";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
-import { createAdminProduct } from "@/features/admin/products/services/admin-product-api.service";
+import {
+  createAdminProduct,
+  getAdminProductBrands,
+  getAdminProductSuppliers,
+  type AdminProductBrandOption,
+  type AdminProductSupplierOption,
+} from "@/features/admin/products/services/admin-product-api.service";
 import {
   flattenCategoryTree,
   getCategories,
@@ -18,6 +24,8 @@ import type { CategoryNode } from "@/features/catalog/types/category.types";
 export default function NewAdminProductPage() {
   const router = useRouter();
   const [categories, setCategories] = useState<CategoryNode[]>([]);
+  const [brands, setBrands] = useState<AdminProductBrandOption[]>([]);
+  const [suppliers, setSuppliers] = useState<AdminProductSupplierOption[]>([]);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
@@ -30,22 +38,54 @@ export default function NewAdminProductPage() {
   const [supplierProductId, setSupplierProductId] = useState("");
   const [supplierCost, setSupplierCost] = useState("");
   const [loadingCategories, setLoadingCategories] = useState(true);
+  const [loadingReferences, setLoadingReferences] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [referenceWarning, setReferenceWarning] = useState("");
 
   useEffect(() => {
     let active = true;
-    getCategories()
-      .then((result) => {
-        if (active) setCategories(result);
-      })
-      .catch((err) => {
-        if (active)
-          setError(err instanceof Error ? err.message : "تعذر تحميل الأقسام.");
-      })
-      .finally(() => {
-        if (active) setLoadingCategories(false);
-      });
+
+    async function loadReferences() {
+      const [categoryResult, brandResult, supplierResult] =
+        await Promise.allSettled([
+          getCategories(),
+          getAdminProductBrands(),
+          getAdminProductSuppliers(),
+        ]);
+
+      if (!active) return;
+
+      if (categoryResult.status === "fulfilled") {
+        setCategories(categoryResult.value);
+      } else {
+        setError(
+          categoryResult.reason instanceof Error
+            ? categoryResult.reason.message
+            : "تعذر تحميل الأقسام.",
+        );
+      }
+
+      const warnings: string[] = [];
+      if (brandResult.status === "fulfilled") {
+        setBrands(brandResult.value);
+      } else {
+        warnings.push("تعذر تحميل العلامات التجارية؛ يمكنك إنشاء المنتج دون ربط علامة.");
+      }
+
+      if (supplierResult.status === "fulfilled") {
+        setSuppliers(supplierResult.value);
+      } else {
+        warnings.push("تعذر تحميل الموردين المؤهلين للتنفيذ؛ يمكنك حفظ المنتج كمسودة دون ربط مورد.");
+      }
+
+      setReferenceWarning(warnings.join(" "));
+      setLoadingCategories(false);
+      setLoadingReferences(false);
+    }
+
+    void loadReferences();
+
     return () => {
       active = false;
     };
@@ -148,6 +188,14 @@ export default function NewAdminProductPage() {
               {error}
             </div>
           ) : null}
+          {referenceWarning ? (
+            <div
+              role="status"
+              className="mb-5 rounded-xl border border-warning-100 bg-warning-50 p-4 text-body-sm text-warning-700"
+            >
+              {referenceWarning}
+            </div>
+          ) : null}
           <form
             onSubmit={submit}
             className="grid gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.8fr)]"
@@ -205,13 +253,24 @@ export default function NewAdminProductPage() {
                   onChange={setSku}
                   placeholder="يُنشأ تلقائياً عند تركه فارغاً"
                 />
-                <Field
-                  label="معرّف العلامة التجارية (اختياري)"
-                  value={brandId}
-                  onChange={setBrandId}
-                  type="number"
-                  min="1"
-                />
+                <label className="block text-body-sm font-semibold">
+                  العلامة التجارية (اختياري)
+                  <select
+                    value={brandId}
+                    onChange={(event) => setBrandId(event.target.value)}
+                    disabled={loadingReferences}
+                    className={controlClass}
+                  >
+                    <option value="">
+                      {loadingReferences ? "جارٍ تحميل العلامات…" : "بدون علامة تجارية"}
+                    </option>
+                    {brands.map((brand) => (
+                      <option key={brand.id} value={brand.id}>
+                        {brand.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <Field
                   label="رابط الصورة الرئيسية (اختياري)"
                   value={imageUrl}
@@ -241,31 +300,54 @@ export default function NewAdminProductPage() {
                   ربط المورد اختياري. هذه البيانات داخلية ولا تنشئ حساباً للمورد.
                 </p>
                 <div className="space-y-4">
-                  <Field
-                    label="معرّف المورد (اختياري)"
-                    value={supplierId}
-                    onChange={setSupplierId}
-                    type="number"
-                    min="1"
-                  />
-                  <Field
-                    label="SKU المورد"
-                    value={supplierSku}
-                    onChange={setSupplierSku}
-                  />
-                  <Field
-                    label="معرّف المنتج لدى المورد"
-                    value={supplierProductId}
-                    onChange={setSupplierProductId}
-                  />
-                  <Field
-                    label="تكلفة المورد (SAR)"
-                    value={supplierCost}
-                    onChange={setSupplierCost}
-                    type="number"
-                    min="0.01"
-                    step="0.01"
-                  />
+                  <label className="block text-body-sm font-semibold">
+                    المورد المرتبط (اختياري)
+                    <select
+                      value={supplierId}
+                      onChange={(event) => {
+                        const nextSupplierId = event.target.value;
+                        setSupplierId(nextSupplierId);
+                        if (!nextSupplierId) {
+                          setSupplierSku("");
+                          setSupplierProductId("");
+                          setSupplierCost("");
+                        }
+                      }}
+                      disabled={loadingReferences}
+                      className={controlClass}
+                    >
+                      <option value="">
+                        {loadingReferences ? "جارٍ تحميل الموردين…" : "بدون ربط بمورد"}
+                      </option>
+                      {suppliers.map((supplier) => (
+                        <option key={supplier.id} value={supplier.id}>
+                          {supplier.name} ({supplier.externalCode})
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {supplierId ? (
+                    <>
+                      <Field
+                        label="SKU المورد"
+                        value={supplierSku}
+                        onChange={setSupplierSku}
+                      />
+                      <Field
+                        label="معرّف المنتج لدى المورد"
+                        value={supplierProductId}
+                        onChange={setSupplierProductId}
+                      />
+                      <Field
+                        label="تكلفة المورد (SAR)"
+                        value={supplierCost}
+                        onChange={setSupplierCost}
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                      />
+                    </>
+                  ) : null}
                 </div>
               </section>
               <section className="rounded-2xl border border-warning-100 bg-warning-50 p-4">
@@ -280,7 +362,7 @@ export default function NewAdminProductPage() {
               <button
                 type="submit"
                 disabled={
-                  saving || loadingCategories || flatCategories.length === 0
+                  saving || loadingCategories || loadingReferences || flatCategories.length === 0
                 }
                 className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 text-body-sm font-bold text-white transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
