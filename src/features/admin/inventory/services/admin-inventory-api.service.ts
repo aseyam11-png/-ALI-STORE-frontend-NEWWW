@@ -59,7 +59,6 @@ export function isMissingAdminInventory(error: unknown): boolean {
   return error instanceof HttpApiError && error.status === 404;
 }
 
-
 export type SupplierInventorySyncReport = {
   supplierId: number;
   supplierCode: string;
