@@ -20,7 +20,7 @@ test("supplier integration UI is read-only and does not expose the supplier API 
   assert.match(page, /getAdminSuppliers/);
   assert.match(page, /fulfillmentEnabled/);
   assert.match(page, /inventorySyncEnabled/);
-  assert.match(page, /apiBaseUrl \?/);
+  assert.match(page, /supplier\.apiBaseUrl\s*\?/);
   assert.match(page, /للقراءة فقط/);
   assert.doesNotMatch(
     page,
