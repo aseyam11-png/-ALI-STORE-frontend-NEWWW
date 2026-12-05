@@ -207,7 +207,7 @@ export default function AdminCategoriesPage() {
                 <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-3">
                   <p className="text-label font-semibold text-neutral-500">التصنيف الأب</p>
                   <p className="mt-2 text-body-sm text-foreground">{categories.find((item) => item.id === editingId)?.parentName ?? "تصنيف رئيسي"}</p>
-                  <p className="mt-1 text-caption text-muted-foreground">تغيير الأب غير متاح من عقد الخادم الحالي.</p>
+                  <p className="mt-1 text-caption text-muted-foreground">واجهة هذه المرحلة تُبقي علاقة الأب الحالية أثناء تعديل الاسم والوصف والصورة.</p>
                 </div>
               )}
               <label className="block text-body-sm font-semibold text-foreground sm:col-span-2 xl:col-span-3">
