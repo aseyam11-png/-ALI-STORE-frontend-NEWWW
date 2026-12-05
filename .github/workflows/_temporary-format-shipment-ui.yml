@@ -1,0 +1,41 @@
+name: Temporary shipment UI formatter
+
+on:
+  push:
+    branches:
+      - feat/admin-customer-management-foundation
+    paths:
+      - src/app/(admin)/admin/orders/page.tsx
+      - tests/admin-shipment-status-contract.test.mjs
+      - .github/workflows/_temporary-format-shipment-ui.yml
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    if: github.repository == 'aseyam11-png/-ALI-STORE-frontend-NEWWW' && github.event.head_commit.message != 'style(admin): format shipment transition UI'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: feat/admin-customer-management-foundation
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Format only the shipment UI files
+        run: |
+          set -euo pipefail
+          npx --yes prettier@3 --write 'src/app/(admin)/admin/orders/page.tsx' 'tests/admin-shipment-status-contract.test.mjs'
+          if ! git diff --quiet -- 'src/app/(admin)/admin/orders/page.tsx' 'tests/admin-shipment-status-contract.test.mjs'; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -- 'src/app/(admin)/admin/orders/page.tsx' 'tests/admin-shipment-status-contract.test.mjs'
+            git commit -m "style(admin): format shipment transition UI"
+            git push origin "HEAD:feat/admin-customer-management-foundation"
+          fi
