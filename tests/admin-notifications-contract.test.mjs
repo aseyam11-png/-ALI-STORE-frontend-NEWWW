@@ -19,6 +19,8 @@ test("admin notification UI targets enabled customer accounts and confirms befor
   const page = await read("src/app/(admin)/admin/notifications/page.tsx");
   assert.match(page, /getAdminCustomers/);
   assert.match(page, /role === "ROLE_CUSTOMER" && customer\.isEnabled/);
+  assert.match(page, /!filteredCustomers\.some/);
+  assert.match(page, /selectedCustomer = filteredCustomers\.find/);
   assert.match(page, /window\.confirm/);
   assert.match(page, /sendAdminNotification/);
   assert.match(page, /sentNotification\.id/);
