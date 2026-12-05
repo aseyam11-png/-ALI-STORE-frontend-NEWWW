@@ -3,6 +3,8 @@
 import Link from "next/link";
 import {
   ArrowLeft,
+  Award,
+  FolderTree,
   BarChart3,
   Boxes,
   ClipboardList,
@@ -25,6 +27,18 @@ const management = [
     title: "المنتجات",
     description: "إدارة الكتالوج الحي والبيانات القادمة من المورد.",
     icon: Package,
+  },
+  {
+    href: "/admin/categories",
+    title: "التصنيفات",
+    description: "إدارة شجرة التصنيفات وعلاقات الأب والفروع وحالة ظهورها.",
+    icon: FolderTree,
+  },
+  {
+    href: "/admin/brands",
+    title: "العلامات التجارية",
+    description: "إنشاء وتحديث سجلات العلامات وأوصافها وشعاراتها.",
+    icon: Award,
   },
   {
     href: "/admin/customers",
