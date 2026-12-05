@@ -29,7 +29,7 @@ export type AdminProductPage = {
   pageSize: number;
   totalElements: number;
   totalPages: number;
-  isLast: boolean;
+  totalPages: number;
 };
 
 export type AdminProductBrandOption = {
@@ -63,7 +63,7 @@ export async function getAdminProductSuppliers(): Promise<AdminProductSupplierOp
     );
     suppliers.push(...page.content);
 
-    if (page.isLast) {
+    if (pageNumber + 1 >= page.totalPages) {
       return suppliers
         .filter(
           (supplier) =>
