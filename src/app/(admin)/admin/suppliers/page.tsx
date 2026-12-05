@@ -43,7 +43,9 @@ export default function AdminSuppliersPage() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [syncingSupplierId, setSyncingSupplierId] = useState<number | null>(null);
+  const [syncingSupplierId, setSyncingSupplierId] = useState<number | null>(
+    null,
+  );
   const [syncError, setSyncError] = useState("");
   const [syncResult, setSyncResult] = useState<{
     supplierId: number;
@@ -333,7 +335,9 @@ export default function AdminSuppliersPage() {
                     supplier.inventorySyncEnabled ? (
                       <div className="space-y-3 rounded-xl border border-warning-100 bg-warning-surface/40 p-4">
                         <p className="text-caption leading-6 text-warning-800">
-                          المزامنة عملية تشغيلية مؤثرة: قد تحدّث الكميات والتكلفة، وتعيد التسعير، وتحول المنتج إلى مسودة عندما لا يغطي سعر البيع تكلفة المورد.
+                          المزامنة عملية تشغيلية مؤثرة: قد تحدّث الكميات
+                          والتكلفة، وتعيد التسعير، وتحول المنتج إلى مسودة عندما
+                          لا يغطي سعر البيع تكلفة المورد.
                         </p>
                         <button
                           type="button"
@@ -368,10 +372,22 @@ export default function AdminSuppliersPage() {
                           استلم الخادم تقرير المزامنة
                         </p>
                         <div className="grid gap-3 sm:grid-cols-4">
-                          <SyncMetric label="عناصر مستلمة" value={syncResult.report.receivedItems} />
-                          <SyncMetric label="منتجات مطابقة" value={syncResult.report.matchedProducts} />
-                          <SyncMetric label="منتجات محدّثة" value={syncResult.report.updatedProducts} />
-                          <SyncMetric label="عناصر مرفوضة" value={syncResult.report.rejectedItems} />
+                          <SyncMetric
+                            label="عناصر مستلمة"
+                            value={syncResult.report.receivedItems}
+                          />
+                          <SyncMetric
+                            label="منتجات مطابقة"
+                            value={syncResult.report.matchedProducts}
+                          />
+                          <SyncMetric
+                            label="منتجات محدّثة"
+                            value={syncResult.report.updatedProducts}
+                          />
+                          <SyncMetric
+                            label="عناصر مرفوضة"
+                            value={syncResult.report.rejectedItems}
+                          />
                         </div>
                         <p className="text-caption text-success-800">
                           وقت التنفيذ: {formatDate(syncResult.report.syncedAt)}
@@ -382,13 +398,16 @@ export default function AdminSuppliersPage() {
                               ملاحظات المزامنة
                             </p>
                             <ul className="mt-2 list-disc space-y-1 ps-5 text-caption leading-5 text-neutral-700">
-                              {syncResult.report.errors.slice(0, 10).map((item, index) => (
-                                <li key={index}>{item}</li>
-                              ))}
+                              {syncResult.report.errors
+                                .slice(0, 10)
+                                .map((item, index) => (
+                                  <li key={index}>{item}</li>
+                                ))}
                             </ul>
                             {syncResult.report.errors.length > 10 ? (
                               <p className="mt-2 text-caption text-muted-foreground">
-                                عُرضت أول 10 ملاحظات من أصل {syncResult.report.errors.length}.
+                                عُرضت أول 10 ملاحظات من أصل{" "}
+                                {syncResult.report.errors.length}.
                               </p>
                             ) : null}
                           </div>
@@ -402,7 +421,10 @@ export default function AdminSuppliersPage() {
           </section>
 
           <p className="text-caption leading-6 text-muted-foreground">
-            لا تعدّل هذه الشاشة عنوان API أو بيانات الربط، ولا تعرض حالة uptime أو صحة اتصال. المزامنة اليدوية متاحة فقط للمورد النشط الذي فُعّلت له مزامنة المخزون، وتظل عناوين الربط مخفية إلى أن تكتمل ضوابط SSRF وقائمة السماح.
+            لا تعدّل هذه الشاشة عنوان API أو بيانات الربط، ولا تعرض حالة uptime
+            أو صحة اتصال. المزامنة اليدوية متاحة فقط للمورد النشط الذي فُعّلت له
+            مزامنة المخزون، وتظل عناوين الربط مخفية إلى أن تكتمل ضوابط SSRF
+            وقائمة السماح.
           </p>
         </div>
       </main>
@@ -414,7 +436,9 @@ function SyncMetric({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-lg border border-success-100 bg-surface p-3">
       <p className="text-caption text-muted-foreground">{label}</p>
-      <p className="mt-1 text-lg font-bold tabular-nums text-foreground">{value}</p>
+      <p className="mt-1 text-lg font-bold tabular-nums text-foreground">
+        {value}
+      </p>
     </div>
   );
 }
