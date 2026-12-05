@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   AlertTriangle,
+  CheckCircle2,
   ClipboardList,
   RefreshCcw,
   RotateCcw,
+  Save,
+  X,
 } from "lucide-react";
 
 import { AdminShell } from "@/components/layout/AdminShell";
@@ -13,6 +16,7 @@ import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminMetricCard } from "@/components/admin/AdminMetricCard";
 import { AdminStatusPill } from "@/components/admin/AdminStatusPill";
 import {
+  confirmSupplierAcceptedFulfillmentTask,
   getFulfillmentTasksNeedingAttention,
   requeueFulfillmentTaskAfterSupplierConfirmation,
   type AdminFulfillmentAttentionTask,
@@ -28,6 +32,10 @@ export default function AdminFulfillmentPage() {
   const [busyId, setBusyId] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [acceptedFormTaskId, setAcceptedFormTaskId] = useState<number | null>(null);
+  const [supplierOrderId, setSupplierOrderId] = useState("");
+  const [carrier, setCarrier] = useState("");
+  const [trackingNumber, setTrackingNumber] = useState("");
 
   async function refresh() {
     setLoading(true);
@@ -81,6 +89,59 @@ export default function AdminFulfillmentPage() {
       await refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "رفض الخادم إعادة المهمة.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  function toggleAcceptedForm(taskId: number) {
+    setAcceptedFormTaskId((current) => (current === taskId ? null : taskId));
+    setSupplierOrderId("");
+    setCarrier("");
+    setTrackingNumber("");
+    setError("");
+    setNotice("");
+  }
+
+  async function confirmSupplierAcceptance(
+    event: FormEvent<HTMLFormElement>,
+    task: AdminFulfillmentAttentionTask,
+  ) {
+    event.preventDefault();
+    setError("");
+    setNotice("");
+
+    if (!supplierOrderId.trim()) {
+      setError("رقم طلب المورد مطلوب لتسجيل القبول.");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `أكد المورد قبوله للطلب ${task.orderId}؟\n\nسيحفظ الخادم رقم طلب المورد. إذا كان الطلب المحلي ما يزال قيد المعالجة، سيخصم الحجوزات المرتبطة بالمورد ويغلق مهمة التنفيذ. إذا تغيرت حالة الطلب، ستبقى المهمة بحاجة إلى مصالحة للمخزون والإلغاء والماليات.\n\nتأكد من رقم الطلب الخارجي قبل المتابعة.`,
+    );
+    if (!confirmed) return;
+
+    setBusyId(task.taskId);
+    try {
+      await confirmSupplierAcceptedFulfillmentTask(task.taskId, {
+        supplierOrderId,
+        carrier,
+        trackingNumber,
+      });
+      setAcceptedFormTaskId(null);
+      setSupplierOrderId("");
+      setCarrier("");
+      setTrackingNumber("");
+      setNotice(
+        `سجّل الخادم قبول المورد للمهمة #${task.taskId}. افحص الحالة بعد التحديث؛ قد تبقى بحاجة إلى مصالحة إذا تغيّرت حالة الطلب المحلي.`,
+      );
+      await refresh();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "تعذر تسجيل قبول المورد. لم يصل تأكيد من الخادم.",
+      );
     } finally {
       setBusyId(null);
     }
@@ -205,18 +266,101 @@ export default function AdminFulfillmentPage() {
                           {formatLocalDateTime(task.updatedAt)}
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        disabled={busyId === task.taskId}
-                        onClick={() => void requeue(task)}
-                        className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-warning-100 bg-warning-surface px-4 text-body-sm font-semibold text-warning-700 transition hover:border-warning-300 disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                        {busyId === task.taskId
-                          ? "جارٍ الإرسال إلى الطابور…"
-                          : "إعادة المحاولة بعد تأكيد المورد"}
-                      </button>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          disabled={busyId !== null}
+                          onClick={() => toggleAcceptedForm(task.taskId)}
+                          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-success-100 bg-success-surface px-4 text-body-sm font-semibold text-success-700 transition hover:border-success-300 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                          تسجيل قبول المورد
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyId !== null}
+                          onClick={() => void requeue(task)}
+                          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-warning-100 bg-warning-surface px-4 text-body-sm font-semibold text-warning-700 transition hover:border-warning-300 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                          إعادة المحاولة بعد تأكيد عدم القبول
+                        </button>
+                      </div>
                     </div>
+                    {acceptedFormTaskId === task.taskId ? (
+                      <form
+                        onSubmit={(event) => void confirmSupplierAcceptance(event, task)}
+                        className="space-y-4 rounded-xl border border-success-100 bg-success-surface/40 p-4"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <h3 className="text-body-sm font-bold text-foreground">
+                              تأكيد قبول المورد
+                            </h3>
+                            <p className="mt-1 text-caption leading-5 text-muted-foreground">
+                              أدخل رقم الطلب الخارجي الذي أكد المورد قبوله. لا تستخدم هذا المسار إذا لم تحصل على تأكيد صريح.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => toggleAcceptedForm(task.taskId)}
+                            disabled={busyId === task.taskId}
+                            aria-label="إغلاق نموذج تأكيد القبول"
+                            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-surface text-neutral-600 disabled:opacity-50"
+                          >
+                            <X className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                        </div>
+
+                        <div className="grid gap-3 sm:grid-cols-3">
+                          <label className="block text-body-sm font-semibold text-foreground">
+                            رقم طلب المورد
+                            <input
+                              value={supplierOrderId}
+                              onChange={(event) => setSupplierOrderId(event.target.value)}
+                              maxLength={255}
+                              required
+                              disabled={busyId === task.taskId}
+                              className="mt-2 h-10 w-full rounded-lg border border-neutral-200 bg-surface px-3 text-body-sm font-normal outline-none focus:border-primary-300 focus:ring-2 focus:ring-primary-100"
+                            />
+                          </label>
+                          <label className="block text-body-sm font-semibold text-foreground">
+                            شركة الشحن (اختياري)
+                            <input
+                              value={carrier}
+                              onChange={(event) => setCarrier(event.target.value)}
+                              maxLength={100}
+                              disabled={busyId === task.taskId}
+                              className="mt-2 h-10 w-full rounded-lg border border-neutral-200 bg-surface px-3 text-body-sm font-normal outline-none focus:border-primary-300 focus:ring-2 focus:ring-primary-100"
+                            />
+                          </label>
+                          <label className="block text-body-sm font-semibold text-foreground">
+                            رقم التتبع (اختياري)
+                            <input
+                              value={trackingNumber}
+                              onChange={(event) => setTrackingNumber(event.target.value)}
+                              maxLength={100}
+                              disabled={busyId === task.taskId}
+                              className="mt-2 h-10 w-full rounded-lg border border-neutral-200 bg-surface px-3 text-body-sm font-normal outline-none focus:border-primary-300 focus:ring-2 focus:ring-primary-100"
+                            />
+                          </label>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="submit"
+                            disabled={busyId !== null || !supplierOrderId.trim()}
+                            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-success-700 px-4 text-body-sm font-semibold text-white transition hover:bg-success-800 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            <Save className="h-4 w-4" aria-hidden="true" />
+                            {busyId === task.taskId ? "جارٍ تسجيل القبول…" : "حفظ قبول المورد"}
+                          </button>
+                          <p className="self-center text-caption text-muted-foreground">
+                            قد يخصم الخادم الحجوزات ويحدّث حالة المهمة بعد الحفظ.
+                          </p>
+                        </div>
+                      </form>
+                    ) : null}
                     {task.lastError ? (
                       <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-3">
                         <p className="text-label font-bold text-neutral-500">
