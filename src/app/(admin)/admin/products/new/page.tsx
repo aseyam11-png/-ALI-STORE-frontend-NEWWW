@@ -70,13 +70,17 @@ export default function NewAdminProductPage() {
       if (brandResult.status === "fulfilled") {
         setBrands(brandResult.value);
       } else {
-        warnings.push("تعذر تحميل العلامات التجارية؛ يمكنك إنشاء المنتج دون ربط علامة.");
+        warnings.push(
+          "تعذر تحميل العلامات التجارية؛ يمكنك إنشاء المنتج دون ربط علامة.",
+        );
       }
 
       if (supplierResult.status === "fulfilled") {
         setSuppliers(supplierResult.value);
       } else {
-        warnings.push("تعذر تحميل الموردين المؤهلين للتنفيذ؛ يمكنك حفظ المنتج كمسودة دون ربط مورد.");
+        warnings.push(
+          "تعذر تحميل الموردين المؤهلين للتنفيذ؛ يمكنك حفظ المنتج كمسودة دون ربط مورد.",
+        );
       }
 
       setReferenceWarning(warnings.join(" "));
@@ -262,7 +266,9 @@ export default function NewAdminProductPage() {
                     className={controlClass}
                   >
                     <option value="">
-                      {loadingReferences ? "جارٍ تحميل العلامات…" : "بدون علامة تجارية"}
+                      {loadingReferences
+                        ? "جارٍ تحميل العلامات…"
+                        : "بدون علامة تجارية"}
                     </option>
                     {brands.map((brand) => (
                       <option key={brand.id} value={brand.id}>
@@ -317,7 +323,9 @@ export default function NewAdminProductPage() {
                       className={controlClass}
                     >
                       <option value="">
-                        {loadingReferences ? "جارٍ تحميل الموردين…" : "بدون ربط بمورد"}
+                        {loadingReferences
+                          ? "جارٍ تحميل الموردين…"
+                          : "بدون ربط بمورد"}
                       </option>
                       {suppliers.map((supplier) => (
                         <option key={supplier.id} value={supplier.id}>
@@ -362,7 +370,10 @@ export default function NewAdminProductPage() {
               <button
                 type="submit"
                 disabled={
-                  saving || loadingCategories || loadingReferences || flatCategories.length === 0
+                  saving ||
+                  loadingCategories ||
+                  loadingReferences ||
+                  flatCategories.length === 0
                 }
                 className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 text-body-sm font-bold text-white transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
               >

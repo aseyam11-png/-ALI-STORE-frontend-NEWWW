@@ -49,11 +49,15 @@ type AdminProductSupplierPage = {
   totalPages: number;
 };
 
-export async function getAdminProductBrands(): Promise<AdminProductBrandOption[]> {
+export async function getAdminProductBrands(): Promise<
+  AdminProductBrandOption[]
+> {
   return apiClient.requestData<AdminProductBrandOption[]>("/api/v1/brands");
 }
 
-export async function getAdminProductSuppliers(): Promise<AdminProductSupplierOption[]> {
+export async function getAdminProductSuppliers(): Promise<
+  AdminProductSupplierOption[]
+> {
   const suppliers: AdminProductSupplierOption[] = [];
 
   for (let pageNumber = 0; pageNumber < 100; pageNumber += 1) {

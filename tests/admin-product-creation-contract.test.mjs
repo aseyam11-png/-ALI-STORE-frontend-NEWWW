@@ -39,7 +39,10 @@ test("product creation remains a SAR draft and keeps supplier linkage optional",
   assert.match(page, /currency: "SAR"/);
   assert.match(page, /DRAFT/);
   assert.match(page, /setSupplierId\(nextSupplierId\)/);
-  assert.match(page, /parsedSupplierId !== undefined && !supplierSku\.trim\(\)/);
+  assert.match(
+    page,
+    /parsedSupplierId !== undefined && !supplierSku\.trim\(\)/,
+  );
   assert.doesNotMatch(page, /mockBrands|fakeSuppliers|MOCK_SUPPLIERS/);
 });
 
