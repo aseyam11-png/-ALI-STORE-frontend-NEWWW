@@ -492,7 +492,7 @@ test("admin navigation contains only consolidated live modules", async () => {
   const shell = await read("src/components/layout/AdminShell.tsx");
   assert.match(shell, /href: "\/admin\/orders"/);
   assert.match(shell, /href: "\/admin\/finance"/);
-  assert.match(shell, /href: "\/warehouse"/);
+  assert.match(shell, /href: "\/admin\/fulfillment"/);
   assert.doesNotMatch(shell, /href: "\/admin\/reviews"/);
   assert.doesNotMatch(shell, /href: "\/admin\/shipments"/);
   assert.doesNotMatch(shell, /href: "\/admin\/support"/);
