@@ -58,3 +58,28 @@ export async function updateAdminInventory(
 export function isMissingAdminInventory(error: unknown): boolean {
   return error instanceof HttpApiError && error.status === 404;
 }
+
+
+export type SupplierInventorySyncReport = {
+  supplierId: number;
+  supplierCode: string;
+  receivedItems: number;
+  matchedProducts: number;
+  updatedProducts: number;
+  rejectedItems: number;
+  syncedAt: string;
+  errors: string[];
+};
+
+export async function syncAdminSupplierInventory(
+  supplierId: number,
+): Promise<SupplierInventorySyncReport> {
+  if (!Number.isInteger(supplierId) || supplierId < 1) {
+    throw new Error("Invalid supplier id");
+  }
+
+  return apiClient.requestData<SupplierInventorySyncReport>(
+    `/api/v1/admin/inventory/sync/${supplierId}`,
+    { method: "POST" },
+  );
+}
