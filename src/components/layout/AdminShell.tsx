@@ -8,6 +8,7 @@ import {
   BarChart3,
   Camera,
   Boxes,
+  ClipboardList,
   ChevronLeft,
   ChevronRight,
   CreditCard,
@@ -18,6 +19,7 @@ import {
   PanelLeftOpen,
   ShieldCheck,
   ShoppingBag,
+  Tag,
   Store,
   Users,
   X,
@@ -29,6 +31,7 @@ const adminNav = [
   { label: "لوحة التحكم", href: "/admin", icon: LayoutDashboard },
   { label: "المنتجات", href: "/admin/products", icon: Package },
   { label: "العملاء", href: "/admin/customers", icon: Users },
+  { label: "القسائم والخصومات", href: "/admin/coupons", icon: Tag },
   {
     label: "البحث بالصورة",
     href: "/admin/products/visual-search",
@@ -37,7 +40,7 @@ const adminNav = [
   { label: "الطلبات والشحن", href: "/admin/orders", icon: ShoppingBag },
   { label: "التسعير", href: "/admin/pricing", icon: BarChart3 },
   { label: "المدفوعات", href: "/admin/finance", icon: CreditCard },
-  { label: "التنفيذ", href: "/warehouse", icon: Boxes },
+  { label: "التنفيذ", href: "/admin/fulfillment", icon: ClipboardList },
 ] as const;
 
 interface AdminShellProps {
