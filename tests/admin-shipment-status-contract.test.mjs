@@ -24,7 +24,7 @@ test("shipment workspace mirrors the backend transition state machine", async ()
   assert.match(page, /IN_TRANSIT:\s*\["DELIVERED",\s*"CANCELLED"\]/);
   assert.match(page, /DELIVERED:\s*\[\]/);
   assert.match(page, /CANCELLED:\s*\[\]/);
-  assert.match(page, /transitions\[shipment\.status\]/);
+  assert.match(page, /allowed\[row\.shipment\.status\]/);
   assert.match(page, /getAdminOrders/);
   assert.match(page, /flatMap/);
 });
@@ -41,7 +41,7 @@ test("shipment cancellation and delivery require confirmation and reload order a
 
 test("shipment workspace does not offer unsupported manual shipment creation", async () => {
   const page = await read("src/app/(admin)/admin/shipments/page.tsx");
-  assert.match(page, /لا توفر واجهة الخادم الحالية إنشاء شحنة عامة/);
+  assert.match(page, /لا يدعم Backend إنشاء شحنة يدوياً/);
   assert.doesNotMatch(page, /createShipment|createAdminShipment|method:\s*"POST"/);
 });
 
