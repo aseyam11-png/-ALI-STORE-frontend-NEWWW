@@ -47,7 +47,7 @@ test("admin finance screen does not use the local finance store", async () => {
 
 test("warehouse route does not contain fake inventory and forwards to canonical admin fulfillment", async () => {
   const source = await read("src/app/(warehouse)/warehouse/page.tsx");
-  assert.match(source, /redirect\(["']\/admin\/shipments["']\)/);
+  assert.match(source, /redirect\(["']\/admin\/fulfillment["']\)/);
   assert.doesNotMatch(
     source,
     /94,700|Primary Fulfillment Center|LOW STOCK|Recent movements/,
