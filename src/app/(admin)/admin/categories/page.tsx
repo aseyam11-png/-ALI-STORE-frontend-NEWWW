@@ -393,7 +393,7 @@ export default function AdminCategoriesPage() {
                           {category.parentName
                             ? `تابع لـ ${category.parentName}`
                             : "تصنيف رئيسي"}{" "}
-                          · ${childCount} فروع تابعة
+                          {`· ${childCount} فروع تابعة`}
                         </p>
                         {category.description ? (
                           <p className="mt-2 text-body-sm text-muted-foreground">
