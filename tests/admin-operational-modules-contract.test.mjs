@@ -52,6 +52,32 @@ test("fulfillment UI requires explicit human confirmation before requeueing exte
   assert.doesNotMatch(source, /setInterval|setTimeout|automatic.*retry/i);
 });
 
+test("fulfillment service records supplier acceptance with the backend request contract", async () => {
+  const service = await read(
+    "src/features/admin/fulfillment/services/admin-fulfillment-api.service.ts",
+  );
+  assert.match(service, /\/supplier-accepted/);
+  assert.match(service, /method:\s*"POST"/);
+  assert.match(service, /supplierOrderId/);
+  assert.match(service, /carrier/);
+  assert.match(service, /trackingNumber/);
+  assert.match(service, /length > 255/);
+  assert.match(service, /length > 100/);
+});
+
+test("fulfillment UI separates accepted and not-accepted reconciliation paths", async () => {
+  const page = await read("src/app/(admin)/admin/fulfillment/page.tsx");
+  assert.match(page, /confirmSupplierAcceptedFulfillmentTask/);
+  assert.match(page, /تسجيل قبول المورد/);
+  assert.match(page, /رقم طلب المورد/);
+  assert.match(page, /رقم التتبع/);
+  assert.match(page, /window\.confirm/);
+  assert.match(page, /إذا كان الطلب المحلي ما يزال قيد المعالجة/);
+  assert.match(page, /بحاجة إلى مصالحة/);
+  assert.match(page, /إعادة المحاولة بعد تأكيد عدم القبول/);
+  assert.doesNotMatch(page, /automatic.*retry|setInterval|setTimeout/i);
+});
+
 test("coupon and fulfillment modules are reachable from the guarded admin shell and dashboard", async () => {
   const shell = await read("src/components/layout/AdminShell.tsx");
   const dashboard = await read("src/app/(admin)/admin/page.tsx");
