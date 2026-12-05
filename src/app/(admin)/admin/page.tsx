@@ -5,12 +5,14 @@ import {
   ArrowLeft,
   BarChart3,
   Boxes,
+  ClipboardList,
   CreditCard,
   LifeBuoy,
   Package,
   ShieldCheck,
   ShoppingBag,
   Star,
+  Tag,
   Users,
 } from "lucide-react";
 
@@ -31,6 +33,18 @@ const management = [
     icon: Users,
   },
   {
+    href: "/admin/coupons",
+    title: "القسائم والخصومات",
+    description: "إنشاء القسائم ومتابعة الاستخدام والتحكم في حالتها.",
+    icon: Tag,
+  },
+  {
+    href: "/admin/fulfillment",
+    title: "مهام التنفيذ",
+    description: "مراجعة المهام الفاشلة ومعالجة الحالات التي تتطلب مطابقة المورد.",
+    icon: ClipboardList,
+  },
+  {
     href: "/admin/orders",
     title: "الطلبات والشحن",
     description: "متابعة انتقالات الطلبات وحالة الشحن ضمن مسار واحد.",
@@ -49,7 +63,7 @@ const management = [
     icon: CreditCard,
   },
   {
-    href: "/warehouse",
+    href: "/admin/fulfillment",
     title: "التنفيذ",
     description: "الوصول إلى مساحة عمليات التنفيذ والشحن المعتمدة.",
     icon: Boxes,
@@ -82,7 +96,7 @@ export default function AdminPage() {
               </span>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {management.map((item) => {
                 const Icon = item.icon;
                 return (
