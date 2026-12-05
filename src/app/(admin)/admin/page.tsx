@@ -3,14 +3,21 @@
 import Link from "next/link";
 import {
   ArrowLeft,
+  Award,
+  FolderTree,
   BarChart3,
-  Boxes,
+  Bell,
+  ClipboardList,
   CreditCard,
   LifeBuoy,
   Package,
   ShieldCheck,
   ShoppingBag,
   Star,
+  Tag,
+  Truck,
+  Users,
+  Warehouse,
 } from "lucide-react";
 
 import { AdminShell } from "@/components/layout/AdminShell";
@@ -24,10 +31,65 @@ const management = [
     icon: Package,
   },
   {
+    href: "/admin/suppliers",
+    title: "مصادر التوريد",
+    description: "عرض إعدادات التكامل وحالة مسارات التنفيذ ومزامنة المخزون.",
+    icon: Truck,
+  },
+  {
+    href: "/admin/notifications",
+    title: "إشعارات العملاء",
+    description: "إرسال إشعار محفوظ إلى حساب عميل مفعّل واحد.",
+    icon: Bell,
+  },
+  {
+    href: "/admin/inventory",
+    title: "المخزون",
+    description: "فحص رصيد المنتجات والمحجوز والمتاح وتحديث حد التنبيه.",
+    icon: Warehouse,
+  },
+  {
+    href: "/admin/categories",
+    title: "التصنيفات",
+    description: "إدارة شجرة التصنيفات وعلاقات الأب والفروع وحالة ظهورها.",
+    icon: FolderTree,
+  },
+  {
+    href: "/admin/brands",
+    title: "العلامات التجارية",
+    description: "إنشاء وتحديث سجلات العلامات وأوصافها وشعاراتها.",
+    icon: Award,
+  },
+  {
+    href: "/admin/customers",
+    title: "العملاء",
+    description: "عرض حسابات العملاء وحالة تفعيلها من بيانات الخادم.",
+    icon: Users,
+  },
+  {
+    href: "/admin/coupons",
+    title: "القسائم والخصومات",
+    description: "إنشاء القسائم ومتابعة الاستخدام والتحكم في حالتها.",
+    icon: Tag,
+  },
+  {
+    href: "/admin/fulfillment",
+    title: "مهام التنفيذ",
+    description:
+      "مراجعة المهام الفاشلة ومعالجة الحالات التي تتطلب مطابقة المورد.",
+    icon: ClipboardList,
+  },
+  {
     href: "/admin/orders",
     title: "الطلبات والشحن",
     description: "متابعة انتقالات الطلبات وحالة الشحن ضمن مسار واحد.",
     icon: ShoppingBag,
+  },
+  {
+    href: "/admin/shipments",
+    title: "إدارة الشحنات",
+    description: "متابعة الشحنات وتحديث حالاتها وفق انتقالات الخادم المسموحة.",
+    icon: Truck,
   },
   {
     href: "/admin/pricing",
@@ -40,12 +102,6 @@ const management = [
     title: "المدفوعات",
     description: "مراجعة سجل المدفوعات وتنفيذ الإجراءات المسموح بها.",
     icon: CreditCard,
-  },
-  {
-    href: "/warehouse",
-    title: "التنفيذ",
-    description: "الوصول إلى مساحة عمليات التنفيذ والشحن المعتمدة.",
-    icon: Boxes,
   },
 ] as const;
 
@@ -75,7 +131,7 @@ export default function AdminPage() {
               </span>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {management.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -88,10 +144,17 @@ export default function AdminPage() {
                       <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-neutral-100 text-neutral-700 transition-colors duration-200 group-hover:bg-primary-50 group-hover:text-brand">
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </span>
-                      <ArrowLeft className="h-4 w-4 text-neutral-300 transition group-hover:-translate-x-1 group-hover:text-brand" aria-hidden="true" />
+                      <ArrowLeft
+                        className="h-4 w-4 text-neutral-300 transition group-hover:-translate-x-1 group-hover:text-brand"
+                        aria-hidden="true"
+                      />
                     </div>
-                    <h3 className="mt-5 text-body-lg font-bold text-foreground">{item.title}</h3>
-                    <p className="mt-2 text-body-sm leading-6 text-muted-foreground">{item.description}</p>
+                    <h3 className="mt-5 text-body-lg font-bold text-foreground">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-body-sm leading-6 text-muted-foreground">
+                      {item.description}
+                    </p>
                   </Link>
                 );
               })}
@@ -107,14 +170,28 @@ export default function AdminPage() {
                 المزايا غير المتاحة تبقى واضحة
               </h2>
               <p className="mt-2 text-body-sm leading-6 text-muted-foreground">
-                لا يتم اختلاق مؤشرات أو محادثات أو مراقبة نظام من واجهة الإدارة. أي وظيفة غير مدعومة بعقد Backend حقيقي تظهر كحالة واضحة بدل بيانات وهمية.
+                لا يتم اختلاق مؤشرات أو محادثات أو مراقبة نظام من واجهة الإدارة.
+                أي وظيفة غير مدعومة بعقد Backend حقيقي تظهر كحالة واضحة بدل
+                بيانات وهمية.
               </p>
             </div>
 
             <div className="mt-5 grid gap-3 md:grid-cols-3">
-              <StatusCard icon={Star} title="مراجعة التقييمات" description="تظهر APIs الخاصة بتقييمات العملاء، لكن لا توجد حاليًا طابور Moderation إداري حقيقي." />
-              <StatusCard icon={LifeBuoy} title="الدعم" description="لا توجد محادثات دعم محفوظة على الخادم يمكن للواجهة عرضها كبيانات حقيقية." />
-              <StatusCard icon={ShieldCheck} title="المراقبة" description="المراقبة التشغيلية تحتاج endpoint فعليًا للـuptime والـlatency وحالات الصيانة." />
+              <StatusCard
+                icon={Star}
+                title="مراجعة التقييمات"
+                description="تظهر APIs الخاصة بتقييمات العملاء، لكن لا توجد حاليًا طابور Moderation إداري حقيقي."
+              />
+              <StatusCard
+                icon={LifeBuoy}
+                title="الدعم"
+                description="لا توجد محادثات دعم محفوظة على الخادم يمكن للواجهة عرضها كبيانات حقيقية."
+              />
+              <StatusCard
+                icon={ShieldCheck}
+                title="المراقبة"
+                description="المراقبة التشغيلية تحتاج endpoint فعليًا للـuptime والـlatency وحالات الصيانة."
+              />
             </div>
           </section>
         </div>
@@ -136,7 +213,9 @@ function StatusCard({
     <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4 transition-colors duration-200 hover:border-neutral-300 hover:bg-surface">
       <Icon className="h-5 w-5 text-neutral-500" aria-hidden="true" />
       <h3 className="mt-4 text-body-sm font-bold text-foreground">{title}</h3>
-      <p className="mt-1 text-caption leading-5 text-muted-foreground">{description}</p>
+      <p className="mt-1 text-caption leading-5 text-muted-foreground">
+        {description}
+      </p>
     </div>
   );
 }

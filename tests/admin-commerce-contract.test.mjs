@@ -47,7 +47,7 @@ test("admin finance screen does not use the local finance store", async () => {
 
 test("warehouse route does not contain fake inventory and forwards to canonical admin fulfillment", async () => {
   const source = await read("src/app/(warehouse)/warehouse/page.tsx");
-  assert.match(source, /redirect\(["']\/admin\/shipments["']\)/);
+  assert.match(source, /redirect\(["']\/admin\/fulfillment["']\)/);
   assert.doesNotMatch(
     source,
     /94,700|Primary Fulfillment Center|LOW STOCK|Recent movements/,
@@ -464,16 +464,15 @@ test("review legacy local store and summary are removed", async () => {
   );
 });
 
-test("shipments are consolidated into order operations while preserving the old route", async () => {
-  const orders = await read("src/app/(admin)/admin/orders/page.tsx");
+test("shipments have a dedicated operations workspace backed by admin orders", async () => {
   const shipments = await read("src/app/(admin)/admin/shipments/page.tsx");
   const dashboard = await read("src/app/(admin)/admin/page.tsx");
-  assert.match(orders, /الشحنات/);
-  assert.match(orders, /order\.shipments\.map/);
-  assert.match(shipments, /redirect\(["']\/admin\/orders["']\)/);
-  assert.match(dashboard, /الطلبات والشحن/);
+  assert.match(shipments, /getAdminOrders/);
+  assert.match(shipments, /updateAdminShipmentStatus/);
+  assert.ok(shipments.includes("allowed[row.shipment.status]"));
+  assert.ok(shipments.includes("window.confirm"));
+  assert.ok(dashboard.includes('href: "/admin/shipments"'));
 });
-
 test("support is consolidated into the admin dashboard instead of keeping an unavailable full page", async () => {
   const support = await read("src/app/(admin)/admin/support/page.tsx");
   const dashboard = await read("src/app/(admin)/admin/page.tsx");
@@ -492,9 +491,9 @@ test("admin navigation contains only consolidated live modules", async () => {
   const shell = await read("src/components/layout/AdminShell.tsx");
   assert.match(shell, /href: "\/admin\/orders"/);
   assert.match(shell, /href: "\/admin\/finance"/);
-  assert.match(shell, /href: "\/warehouse"/);
+  assert.match(shell, /href: "\/admin\/fulfillment"/);
   assert.doesNotMatch(shell, /href: "\/admin\/reviews"/);
-  assert.doesNotMatch(shell, /href: "\/admin\/shipments"/);
+  assert.match(shell, /href: "\/admin\/shipments"/);
   assert.doesNotMatch(shell, /href: "\/admin\/support"/);
   assert.doesNotMatch(shell, /href: "\/system"/);
 });

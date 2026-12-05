@@ -6,8 +6,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  Bell,
+  FolderTree,
   Camera,
-  Boxes,
+  ClipboardList,
   ChevronLeft,
   ChevronRight,
   CreditCard,
@@ -18,7 +20,12 @@ import {
   PanelLeftOpen,
   ShieldCheck,
   ShoppingBag,
+  Tag,
+  Truck,
   Store,
+  Award,
+  Users,
+  Warehouse,
   X,
 } from "lucide-react";
 
@@ -27,15 +34,23 @@ import { LocalizationProvider } from "../providers/LocalizationProvider";
 const adminNav = [
   { label: "لوحة التحكم", href: "/admin", icon: LayoutDashboard },
   { label: "المنتجات", href: "/admin/products", icon: Package },
+  { label: "المخزون", href: "/admin/inventory", icon: Warehouse },
+  { label: "العملاء", href: "/admin/customers", icon: Users },
+  { label: "إشعارات العملاء", href: "/admin/notifications", icon: Bell },
+  { label: "مصادر التوريد", href: "/admin/suppliers", icon: Truck },
+  { label: "التصنيفات", href: "/admin/categories", icon: FolderTree },
+  { label: "العلامات التجارية", href: "/admin/brands", icon: Award },
+  { label: "القسائم والخصومات", href: "/admin/coupons", icon: Tag },
   {
     label: "البحث بالصورة",
     href: "/admin/products/visual-search",
     icon: Camera,
   },
   { label: "الطلبات والشحن", href: "/admin/orders", icon: ShoppingBag },
+  { label: "إدارة الشحنات", href: "/admin/shipments", icon: Truck },
   { label: "التسعير", href: "/admin/pricing", icon: BarChart3 },
   { label: "المدفوعات", href: "/admin/finance", icon: CreditCard },
-  { label: "التنفيذ", href: "/warehouse", icon: Boxes },
+  { label: "التنفيذ", href: "/admin/fulfillment", icon: ClipboardList },
 ] as const;
 
 interface AdminShellProps {
