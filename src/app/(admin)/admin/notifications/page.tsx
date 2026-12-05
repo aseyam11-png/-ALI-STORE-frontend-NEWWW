@@ -88,7 +88,18 @@ export default function AdminNotificationsPage() {
     );
   }, [customers, customerSearch]);
 
-  const selectedCustomer = customers.find(
+  useEffect(() => {
+    if (
+      selectedCustomerId &&
+      !filteredCustomers.some(
+        (customer) => String(customer.id) === selectedCustomerId,
+      )
+    ) {
+      setSelectedCustomerId("");
+    }
+  }, [filteredCustomers, selectedCustomerId]);
+
+  const selectedCustomer = filteredCustomers.find(
     (customer) => String(customer.id) === selectedCustomerId,
   );
 
