@@ -19,6 +19,8 @@ import { AdminShell } from "@/components/layout/AdminShell";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminMetricCard } from "@/components/admin/AdminMetricCard";
 import { AdminStatusPill } from "@/components/admin/AdminStatusPill";
+import { updateAdminShipmentStatus } from "@/features/admin/shipments/services/admin-shipment-api.service";
+import type { BackendShipment } from "@/features/orders/services/order.service";
 import {
   getAdminOrders,
   updateAdminOrderStatus,
@@ -53,6 +55,34 @@ function statusTone(status: AdminOrder["status"]) {
   if (status === "DELIVERED") return "success" as const;
   if (status === "CANCELLED") return "danger" as const;
   if (status === "SHIPPED") return "brand" as const;
+  return "warning" as const;
+}
+
+const shipmentStatusOptions: Record<
+  BackendShipment["status"],
+  BackendShipment["status"][]
+> = {
+  PENDING: ["PROCESSING", "CANCELLED"],
+  PROCESSING: ["SHIPPED", "IN_TRANSIT", "CANCELLED"],
+  SHIPPED: ["IN_TRANSIT", "DELIVERED", "CANCELLED"],
+  IN_TRANSIT: ["DELIVERED", "CANCELLED"],
+  DELIVERED: [],
+  CANCELLED: [],
+};
+
+const shipmentTransitionLabels: Record<BackendShipment["status"], string> = {
+  PENDING: "قيد الانتظار",
+  PROCESSING: "بدء التجهيز",
+  SHIPPED: "تم الشحن",
+  IN_TRANSIT: "في الطريق",
+  DELIVERED: "تأكيد التسليم",
+  CANCELLED: "إلغاء الشحنة",
+};
+
+function shipmentStatusTone(status: BackendShipment["status"]) {
+  if (status === "DELIVERED") return "success" as const;
+  if (status === "CANCELLED") return "danger" as const;
+  if (status === "SHIPPED" || status === "IN_TRANSIT") return "brand" as const;
   return "warning" as const;
 }
 
@@ -105,6 +135,8 @@ export default function AdminOrdersPage() {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"ALL" | AdminOrder["status"]>("ALL");
   const [updatingOrderId, setUpdatingOrderId] = useState<number | null>(null);
+  const [updatingShipmentId, setUpdatingShipmentId] = useState<number | null>(null);
+  const [notice, setNotice] = useState("");
 
   async function refresh() {
     setLoading(true);
@@ -134,6 +166,7 @@ export default function AdminOrdersPage() {
   }, []);
 
   async function changeStatus(orderId: number, status: AdminOrder["status"]) {
+    if (updatingShipmentId !== null) return;
     setUpdatingOrderId(orderId);
     setError("");
     try {
@@ -143,6 +176,44 @@ export default function AdminOrdersPage() {
       setError(err instanceof Error ? err.message : "رفض الخادم انتقال الطلب.");
     } finally {
       setUpdatingOrderId(null);
+    }
+  }
+
+  async function changeShipmentStatus(
+    orderId: number,
+    shipmentId: number,
+    nextStatus: BackendShipment["status"],
+  ) {
+    const actionLabel = shipmentTransitionLabels[nextStatus];
+    const consequence =
+      nextStatus === "DELIVERED"
+        ? "تأكيد التسليم قد يجعل الطلب كله «تم التوصيل» عندما تصبح كل شحناته مسلّمة، وقد يؤثر في أهلية العميل لإضافة تقييم."
+        : nextStatus === "CANCELLED"
+          ? "إلغاء الشحنة انتقال نهائي. وقد يتحول الطلب إلى «ملغي» إذا أُلغيت جميع شحناته."
+          : "قد يزامن الخادم حالة الطلب الإجمالية وفق حالات جميع شحناته.";
+
+    const confirmed = window.confirm(
+      `هل تريد تنفيذ «${actionLabel}» للشحنة #${shipmentId} في الطلب #${orderId}؟\n\n${consequence}\n\nسيتحقق الخادم من انتقال الحالة المسموح قبل الحفظ.`,
+    );
+    if (!confirmed) return;
+
+    setUpdatingShipmentId(shipmentId);
+    setError("");
+    setNotice("");
+    try {
+      await updateAdminShipmentStatus(shipmentId, nextStatus);
+      setNotice(
+        `تم تحديث الشحنة #${shipmentId}. يجري الآن تحديث حالة الطلب من بيانات الخادم.`,
+      );
+      await refresh();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "رفض الخادم انتقال حالة الشحنة.",
+      );
+    } finally {
+      setUpdatingShipmentId(null);
     }
   }
 
@@ -202,6 +273,11 @@ export default function AdminOrdersPage() {
               {error}
             </div>
           )}
+          {notice ? (
+            <div role="status" className="mb-5 rounded-xl border border-success-100 bg-success-surface p-4 text-body-sm font-medium text-success-700">
+              {notice}
+            </div>
+          ) : null}
 
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <AdminMetricCard icon={Package} label="إجمالي الطلبات" value={String(summary.total)} detail="ضمن النتائج المحمّلة" />
@@ -382,23 +458,68 @@ export default function AdminOrdersPage() {
                         ) : (
                           <div className="mt-3 space-y-2">
                             {order.shipments.map((shipment) => (
-                              <div key={shipment.id} className="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-surface p-3 sm:flex-row sm:items-center sm:justify-between">
-                                <div className="min-w-0">
-                                  <div className="flex flex-wrap items-center gap-2">
-                                    <AdminStatusPill label={shipmentStatusLabel(shipment.status)} tone="neutral" />
-                                    <span className="text-caption font-medium text-foreground">
-                                      {shipment.carrier ?? "لم يتم تعيين شركة نقل"}
-                                    </span>
+                              <div key={shipment.id} className="space-y-3 rounded-xl border border-neutral-200 bg-surface p-3">
+                                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                  <div className="min-w-0">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <AdminStatusPill
+                                        label={shipmentStatusLabel(shipment.status)}
+                                        tone={shipmentStatusTone(shipment.status)}
+                                      />
+                                      <span className="text-caption font-medium text-foreground">
+                                        {shipment.carrier ?? "لم يتم تعيين شركة نقل"}
+                                      </span>
+                                    </div>
+                                    <p className="mt-1 truncate font-mono text-label text-muted-foreground">
+                                      {shipment.trackingNumber ?? "لم يتم تعيين رقم تتبع"}
+                                    </p>
                                   </div>
-                                  <p className="mt-1 truncate font-mono text-label text-muted-foreground">
-                                    {shipment.trackingNumber ?? "لم يتم تعيين رقم تتبع"}
+                                  <p className="text-label text-muted-foreground">
+                                    {shipment.estimatedDeliveryDate
+                                      ? `متوقع ${new Date(shipment.estimatedDeliveryDate).toLocaleDateString("ar")}`
+                                      : "موعد التسليم غير متاح"}
                                   </p>
                                 </div>
-                                <p className="text-label text-muted-foreground">
-                                  {shipment.estimatedDeliveryDate
-                                    ? `متوقع ${new Date(shipment.estimatedDeliveryDate).toLocaleDateString("ar")}`
-                                    : "موعد التسليم غير متاح"}
-                                </p>
+                                {shipmentStatusOptions[shipment.status].length > 0 ? (
+                                  <div className="flex flex-wrap items-center gap-2 border-t border-neutral-100 pt-3">
+                                    <span className="me-1 text-caption text-muted-foreground">
+                                      تحديث الشحنة:
+                                    </span>
+                                    {shipmentStatusOptions[shipment.status].map((nextStatus) => (
+                                      <button
+                                        key={nextStatus}
+                                        type="button"
+                                        disabled={
+                                          updatingShipmentId !== null ||
+                                          updatingOrderId !== null ||
+                                          loading
+                                        }
+                                        onClick={() =>
+                                          void changeShipmentStatus(
+                                            order.id,
+                                            shipment.id,
+                                            nextStatus,
+                                          )
+                                        }
+                                        className={`min-h-9 rounded-lg border px-3 text-label font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                                          nextStatus === "CANCELLED"
+                                            ? "border-danger-100 text-danger-700 hover:bg-danger-surface"
+                                            : nextStatus === "DELIVERED"
+                                              ? "border-success-100 text-success-700 hover:bg-success-surface"
+                                              : "border-neutral-200 text-neutral-700 hover:border-primary-200 hover:bg-primary-50 hover:text-brand"
+                                        }`}
+                                      >
+                                        {updatingShipmentId === shipment.id
+                                          ? "جارٍ الحفظ…"
+                                          : shipmentTransitionLabels[nextStatus]}
+                                      </button>
+                                    ))}
+                                  </div>
+                                ) : (
+                                  <p className="border-t border-neutral-100 pt-3 text-caption text-muted-foreground">
+                                    لا توجد انتقالات حالة متاحة لهذه الشحنة.
+                                  </p>
+                                )}
                               </div>
                             ))}
                           </div>
@@ -412,7 +533,7 @@ export default function AdminOrdersPage() {
                             <button
                               key={status}
                               type="button"
-                              disabled={updatingOrderId !== null}
+                              disabled={updatingOrderId !== null || updatingShipmentId !== null}
                               onClick={() => void changeStatus(order.id, status)}
                               className="min-h-9 rounded-lg border border-neutral-200 px-3 text-label font-medium text-neutral-700 transition hover:border-primary-200 hover:bg-primary-50 hover:text-brand disabled:cursor-not-allowed disabled:opacity-50"
                             >
