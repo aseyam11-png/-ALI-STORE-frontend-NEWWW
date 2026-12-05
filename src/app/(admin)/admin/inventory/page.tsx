@@ -296,7 +296,7 @@ export default function AdminInventoryPage() {
                       <button
                         type="button"
                         onClick={() => void inspectInventory(product)}
-                        disabled={loadingInventory && selectedProduct?.id === product.id}
+                        disabled={saving || (loadingInventory && selectedProduct?.id === product.id)}
                         className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-neutral-200 bg-surface px-3 text-caption font-semibold text-neutral-700 transition hover:border-primary-200 hover:text-brand disabled:opacity-50"
                       >
                         {loadingInventory && selectedProduct?.id === product.id ? "جارٍ التحميل…" : "فحص المخزون"}
