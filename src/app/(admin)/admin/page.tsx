@@ -6,7 +6,6 @@ import {
   Award,
   FolderTree,
   BarChart3,
-  Boxes,
   ClipboardList,
   CreditCard,
   LifeBuoy,
@@ -75,12 +74,6 @@ const management = [
     title: "المدفوعات",
     description: "مراجعة سجل المدفوعات وتنفيذ الإجراءات المسموح بها.",
     icon: CreditCard,
-  },
-  {
-    href: "/admin/fulfillment",
-    title: "التنفيذ",
-    description: "الوصول إلى مساحة عمليات التنفيذ والشحن المعتمدة.",
-    icon: Boxes,
   },
 ] as const;
 
