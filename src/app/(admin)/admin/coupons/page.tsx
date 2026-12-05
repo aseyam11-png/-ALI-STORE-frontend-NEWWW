@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Plus, RefreshCcw, Tag, TicketPercent } from "lucide-react";
 
 import { AdminShell } from "@/components/layout/AdminShell";
@@ -52,7 +52,7 @@ export default function AdminCouponsPage() {
     return () => { active = false; };
   }, []);
 
-  async function createCoupon(event: React.FormEvent<HTMLFormElement>) {
+  async function createCoupon(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setNotice("");
