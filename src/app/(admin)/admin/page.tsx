@@ -15,6 +15,7 @@ import {
   ShoppingBag,
   Star,
   Tag,
+  Truck,
   Users,
   Warehouse,
 } from "lucide-react";
@@ -28,6 +29,12 @@ const management = [
     title: "المنتجات",
     description: "إدارة الكتالوج الحي والبيانات القادمة من المورد.",
     icon: Package,
+  },
+  {
+    href: "/admin/suppliers",
+    title: "مصادر التوريد",
+    description: "عرض إعدادات التكامل وحالة مسارات التنفيذ ومزامنة المخزون.",
+    icon: Truck,
   },
   {
     href: "/admin/notifications",
