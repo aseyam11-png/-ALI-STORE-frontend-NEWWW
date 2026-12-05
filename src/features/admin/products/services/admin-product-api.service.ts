@@ -29,7 +29,6 @@ export type AdminProductPage = {
   pageSize: number;
   totalElements: number;
   totalPages: number;
-  totalPages: number;
 };
 
 export type AdminProductBrandOption = {
@@ -47,7 +46,7 @@ export type AdminProductSupplierOption = {
 
 type AdminProductSupplierPage = {
   content: AdminProductSupplierOption[];
-  isLast: boolean;
+  totalPages: number;
 };
 
 export async function getAdminProductBrands(): Promise<AdminProductBrandOption[]> {
