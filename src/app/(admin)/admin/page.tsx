@@ -86,6 +86,12 @@ const management = [
     icon: ShoppingBag,
   },
   {
+    href: "/admin/shipments",
+    title: "إدارة الشحنات",
+    description: "متابعة الشحنات وتحديث حالاتها وفق انتقالات الخادم المسموحة.",
+    icon: Truck,
+  },
+  {
     href: "/admin/pricing",
     title: "التسعير",
     description: "إدارة قواعد هامش الربح التي يملكها المتجر.",
