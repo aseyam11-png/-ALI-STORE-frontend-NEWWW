@@ -32,6 +32,51 @@ export type AdminProductPage = {
   isLast: boolean;
 };
 
+export type AdminProductBrandOption = {
+  id: number;
+  name: string;
+};
+
+export type AdminProductSupplierOption = {
+  id: number;
+  externalCode: string;
+  name: string;
+  status: string;
+  fulfillmentEnabled: boolean | null;
+};
+
+type AdminProductSupplierPage = {
+  content: AdminProductSupplierOption[];
+  isLast: boolean;
+};
+
+export async function getAdminProductBrands(): Promise<AdminProductBrandOption[]> {
+  return apiClient.requestData<AdminProductBrandOption[]>("/api/v1/brands");
+}
+
+export async function getAdminProductSuppliers(): Promise<AdminProductSupplierOption[]> {
+  const suppliers: AdminProductSupplierOption[] = [];
+
+  for (let pageNumber = 0; pageNumber < 100; pageNumber += 1) {
+    const page = await apiClient.requestData<AdminProductSupplierPage>(
+      `/api/v1/admin/suppliers?page=${pageNumber}&size=100`,
+    );
+    suppliers.push(...page.content);
+
+    if (page.isLast) {
+      return suppliers
+        .filter(
+          (supplier) =>
+            supplier.status === "ACTIVE" &&
+            supplier.fulfillmentEnabled === true,
+        )
+        .sort((left, right) => left.name.localeCompare(right.name));
+    }
+  }
+
+  throw new Error("Supplier list exceeds the supported admin selection limit.");
+}
+
 export type CreateAdminProductInput = {
   name: string;
   description?: string;
