@@ -15,6 +15,7 @@ import {
   Star,
   Tag,
   Users,
+  Warehouse,
 } from "lucide-react";
 
 import { AdminShell } from "@/components/layout/AdminShell";
@@ -26,6 +27,12 @@ const management = [
     title: "المنتجات",
     description: "إدارة الكتالوج الحي والبيانات القادمة من المورد.",
     icon: Package,
+  },
+  {
+    href: "/admin/inventory",
+    title: "المخزون",
+    description: "فحص رصيد المنتجات والمحجوز والمتاح وتحديث حد التنبيه.",
+    icon: Warehouse,
   },
   {
     href: "/admin/categories",
