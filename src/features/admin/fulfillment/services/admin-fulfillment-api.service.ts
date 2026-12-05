@@ -37,7 +37,6 @@ export async function requeueFulfillmentTaskAfterSupplierConfirmation(
   );
 }
 
-
 export type ConfirmSupplierAcceptedInput = {
   supplierOrderId: string;
   carrier?: string;
@@ -57,10 +56,14 @@ export async function confirmSupplierAcceptedFulfillmentTask(
   const trackingNumber = input.trackingNumber?.trim() ?? "";
 
   if (!supplierOrderId || supplierOrderId.length > 255) {
-    throw new Error("Supplier order id is required and must not exceed 255 characters");
+    throw new Error(
+      "Supplier order id is required and must not exceed 255 characters",
+    );
   }
   if (carrier.length > 100 || trackingNumber.length > 100) {
-    throw new Error("Carrier and tracking number must not exceed 100 characters");
+    throw new Error(
+      "Carrier and tracking number must not exceed 100 characters",
+    );
   }
 
   await apiClient.requestData<void>(

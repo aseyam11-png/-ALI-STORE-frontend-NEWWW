@@ -32,7 +32,9 @@ export default function AdminFulfillmentPage() {
   const [busyId, setBusyId] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [acceptedFormTaskId, setAcceptedFormTaskId] = useState<number | null>(null);
+  const [acceptedFormTaskId, setAcceptedFormTaskId] = useState<number | null>(
+    null,
+  );
   const [supplierOrderId, setSupplierOrderId] = useState("");
   const [carrier, setCarrier] = useState("");
   const [trackingNumber, setTrackingNumber] = useState("");
@@ -273,7 +275,10 @@ export default function AdminFulfillmentPage() {
                           onClick={() => toggleAcceptedForm(task.taskId)}
                           className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-success-100 bg-success-surface px-4 text-body-sm font-semibold text-success-700 transition hover:border-success-300 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                          <CheckCircle2
+                            className="h-4 w-4"
+                            aria-hidden="true"
+                          />
                           تسجيل قبول المورد
                         </button>
                         <button
@@ -289,7 +294,9 @@ export default function AdminFulfillmentPage() {
                     </div>
                     {acceptedFormTaskId === task.taskId ? (
                       <form
-                        onSubmit={(event) => void confirmSupplierAcceptance(event, task)}
+                        onSubmit={(event) =>
+                          void confirmSupplierAcceptance(event, task)
+                        }
                         className="space-y-4 rounded-xl border border-success-100 bg-success-surface/40 p-4"
                       >
                         <div className="flex items-start justify-between gap-3">
@@ -298,7 +305,8 @@ export default function AdminFulfillmentPage() {
                               تأكيد قبول المورد
                             </h3>
                             <p className="mt-1 text-caption leading-5 text-muted-foreground">
-                              أدخل رقم الطلب الخارجي الذي أكد المورد قبوله. لا تستخدم هذا المسار إذا لم تحصل على تأكيد صريح.
+                              أدخل رقم الطلب الخارجي الذي أكد المورد قبوله. لا
+                              تستخدم هذا المسار إذا لم تحصل على تأكيد صريح.
                             </p>
                           </div>
                           <button
@@ -317,7 +325,9 @@ export default function AdminFulfillmentPage() {
                             رقم طلب المورد
                             <input
                               value={supplierOrderId}
-                              onChange={(event) => setSupplierOrderId(event.target.value)}
+                              onChange={(event) =>
+                                setSupplierOrderId(event.target.value)
+                              }
                               maxLength={255}
                               required
                               disabled={busyId === task.taskId}
@@ -328,7 +338,9 @@ export default function AdminFulfillmentPage() {
                             شركة الشحن (اختياري)
                             <input
                               value={carrier}
-                              onChange={(event) => setCarrier(event.target.value)}
+                              onChange={(event) =>
+                                setCarrier(event.target.value)
+                              }
                               maxLength={100}
                               disabled={busyId === task.taskId}
                               className="mt-2 h-10 w-full rounded-lg border border-neutral-200 bg-surface px-3 text-body-sm font-normal outline-none focus:border-primary-300 focus:ring-2 focus:ring-primary-100"
@@ -338,7 +350,9 @@ export default function AdminFulfillmentPage() {
                             رقم التتبع (اختياري)
                             <input
                               value={trackingNumber}
-                              onChange={(event) => setTrackingNumber(event.target.value)}
+                              onChange={(event) =>
+                                setTrackingNumber(event.target.value)
+                              }
                               maxLength={100}
                               disabled={busyId === task.taskId}
                               className="mt-2 h-10 w-full rounded-lg border border-neutral-200 bg-surface px-3 text-body-sm font-normal outline-none focus:border-primary-300 focus:ring-2 focus:ring-primary-100"
@@ -349,11 +363,15 @@ export default function AdminFulfillmentPage() {
                         <div className="flex flex-wrap gap-2">
                           <button
                             type="submit"
-                            disabled={busyId !== null || !supplierOrderId.trim()}
+                            disabled={
+                              busyId !== null || !supplierOrderId.trim()
+                            }
                             className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-success-700 px-4 text-body-sm font-semibold text-white transition hover:bg-success-800 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             <Save className="h-4 w-4" aria-hidden="true" />
-                            {busyId === task.taskId ? "جارٍ تسجيل القبول…" : "حفظ قبول المورد"}
+                            {busyId === task.taskId
+                              ? "جارٍ تسجيل القبول…"
+                              : "حفظ قبول المورد"}
                           </button>
                           <p className="self-center text-caption text-muted-foreground">
                             قد يخصم الخادم الحجوزات ويحدّث حالة المهمة بعد الحفظ.
