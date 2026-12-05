@@ -4,7 +4,7 @@ interface AdminMetricCardProps {
   label: string;
   value: string;
   icon: LucideIcon;
-  tone?: "brand" | "success" | "warning" | "neutral";
+  tone?: "brand" | "success" | "warning" | "neutral" | "danger";
   detail?: string;
 }
 
@@ -23,6 +23,10 @@ const toneClasses = {
   },
   neutral: {
     icon: "bg-neutral-100 text-neutral-600",
+    value: "text-foreground",
+  },
+  danger: {
+    icon: "bg-danger-surface text-danger-700",
     value: "text-foreground",
   },
 } as const;
