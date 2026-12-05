@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  Bell,
   FolderTree,
   Camera,
   ClipboardList,
@@ -34,6 +35,7 @@ const adminNav = [
   { label: "المنتجات", href: "/admin/products", icon: Package },
   { label: "المخزون", href: "/admin/inventory", icon: Warehouse },
   { label: "العملاء", href: "/admin/customers", icon: Users },
+  { label: "إشعارات العملاء", href: "/admin/notifications", icon: Bell },
   { label: "التصنيفات", href: "/admin/categories", icon: FolderTree },
   { label: "العلامات التجارية", href: "/admin/brands", icon: Award },
   { label: "القسائم والخصومات", href: "/admin/coupons", icon: Tag },
