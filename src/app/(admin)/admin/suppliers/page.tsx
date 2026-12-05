@@ -50,7 +50,9 @@ export default function AdminSuppliersPage() {
       setTotalElements(result.totalElements);
       setTotalPages(result.totalPages);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "تعذر تحميل سجلات التكامل.");
+      setError(
+        err instanceof Error ? err.message : "تعذر تحميل سجلات التكامل.",
+      );
     } finally {
       setLoading(false);
     }
@@ -67,7 +69,10 @@ export default function AdminSuppliersPage() {
         setTotalPages(result.totalPages);
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : "تعذر تحميل سجلات التكامل.");
+        if (active)
+          setError(
+            err instanceof Error ? err.message : "تعذر تحميل سجلات التكامل.",
+          );
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -88,7 +93,9 @@ export default function AdminSuppliersPage() {
     );
   }, [suppliers, search]);
 
-  const activeCount = suppliers.filter((supplier) => supplier.status === "ACTIVE").length;
+  const activeCount = suppliers.filter(
+    (supplier) => supplier.status === "ACTIVE",
+  ).length;
   const fulfillmentCount = suppliers.filter(
     (supplier) => supplier.status === "ACTIVE" && supplier.fulfillmentEnabled,
   ).length;
@@ -110,7 +117,10 @@ export default function AdminSuppliersPage() {
               disabled={loading}
               className="inline-flex h-10 items-center gap-2 rounded-xl border border-neutral-200 bg-surface px-4 text-body-sm font-medium text-neutral-700 transition hover:border-primary-200 hover:bg-primary-50 hover:text-brand disabled:opacity-50"
             >
-              <RefreshCcw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
+              <RefreshCcw
+                className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                aria-hidden="true"
+              />
               تحديث السجلات
             </button>
           }
@@ -118,29 +128,59 @@ export default function AdminSuppliersPage() {
 
         <div className="container-shell space-y-6 py-8">
           {error ? (
-            <div role="alert" className="rounded-xl border border-danger-100 bg-danger-surface p-4 text-body-sm font-medium text-danger-700">
+            <div
+              role="alert"
+              className="rounded-xl border border-danger-100 bg-danger-surface p-4 text-body-sm font-medium text-danger-700"
+            >
               {error}
             </div>
           ) : null}
 
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <AdminMetricCard icon={Truck} label="إجمالي السجلات" value={String(totalElements)} detail="عدد السجلات في الخادم" />
-            <AdminMetricCard icon={CheckCircle2} label="نشط في الصفحة" value={String(activeCount)} detail={`من ${suppliers.length} سجل محمّل`} tone="success" />
-            <AdminMetricCard icon={Truck} label="التنفيذ مفعّل" value={String(fulfillmentCount)} detail="ضمن السجلات المحمّلة" />
-            <AdminMetricCard icon={Warehouse} label="مزامنة المخزون مفعّلة" value={String(inventorySyncCount)} detail="ضمن السجلات المحمّلة" />
+            <AdminMetricCard
+              icon={Truck}
+              label="إجمالي السجلات"
+              value={String(totalElements)}
+              detail="عدد السجلات في الخادم"
+            />
+            <AdminMetricCard
+              icon={CheckCircle2}
+              label="نشط في الصفحة"
+              value={String(activeCount)}
+              detail={`من ${suppliers.length} سجل محمّل`}
+              tone="success"
+            />
+            <AdminMetricCard
+              icon={Truck}
+              label="التنفيذ مفعّل"
+              value={String(fulfillmentCount)}
+              detail="ضمن السجلات المحمّلة"
+            />
+            <AdminMetricCard
+              icon={Warehouse}
+              label="مزامنة المخزون مفعّلة"
+              value={String(inventorySyncCount)}
+              detail="ضمن السجلات المحمّلة"
+            />
           </div>
 
           <section className="overflow-hidden rounded-2xl border border-neutral-200 bg-surface shadow-raised">
             <div className="space-y-4 border-b border-neutral-100 p-5 sm:p-6">
               <div>
-                <h2 className="text-h3 font-bold text-foreground">سجلات التكامل</h2>
+                <h2 className="text-h3 font-bold text-foreground">
+                  سجلات التكامل
+                </h2>
                 <p className="mt-1 text-caption text-muted-foreground">
-                  القيم المعروضة مأخوذة من إعدادات الربط المحفوظة، وليست فحص اتصال حيّاً.
+                  القيم المعروضة مأخوذة من إعدادات الربط المحفوظة، وليست فحص
+                  اتصال حيّاً.
                 </p>
               </div>
               <label className="relative block max-w-xl">
                 <span className="sr-only">البحث في سجلات التكامل</span>
-                <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" aria-hidden="true" />
+                <Search
+                  className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400"
+                  aria-hidden="true"
+                />
                 <input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
@@ -176,9 +216,16 @@ export default function AdminSuppliersPage() {
             </div>
 
             {loading ? (
-              <div className="p-10 text-center text-body-sm text-muted-foreground" role="status">جارٍ تحميل سجلات التكامل…</div>
+              <div
+                className="p-10 text-center text-body-sm text-muted-foreground"
+                role="status"
+              >
+                جارٍ تحميل سجلات التكامل…
+              </div>
             ) : filtered.length === 0 ? (
-              <div className="p-12 text-center text-body-sm text-muted-foreground">لا توجد سجلات مطابقة في الصفحة الحالية.</div>
+              <div className="p-12 text-center text-body-sm text-muted-foreground">
+                لا توجد سجلات مطابقة في الصفحة الحالية.
+              </div>
             ) : (
               <div className="divide-y divide-neutral-100">
                 {filtered.map((supplier) => (
@@ -186,27 +233,48 @@ export default function AdminSuppliersPage() {
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="font-bold text-foreground">{supplier.name}</h3>
+                          <h3 className="font-bold text-foreground">
+                            {supplier.name}
+                          </h3>
                           <AdminStatusPill
-                            label={supplier.status === "ACTIVE" ? "مفعّل" : "متوقف"}
-                            tone={supplier.status === "ACTIVE" ? "success" : "neutral"}
+                            label={
+                              supplier.status === "ACTIVE" ? "مفعّل" : "متوقف"
+                            }
+                            tone={
+                              supplier.status === "ACTIVE"
+                                ? "success"
+                                : "neutral"
+                            }
                           />
                         </div>
                         <p className="mt-1 text-caption text-muted-foreground">
-                          الرمز الخارجي: {supplier.externalCode} · رقم السجل: #{supplier.id}
+                          الرمز الخارجي: {supplier.externalCode} · رقم السجل: #
+                          {supplier.id}
                         </p>
                       </div>
                       <div className="rounded-lg border border-neutral-100 bg-neutral-50 px-3 py-2 text-caption text-muted-foreground">
-                        {supplier.apiBaseUrl ? "عنوان الربط مضبوط" : "عنوان الربط غير مضبوط"}
+                        {supplier.apiBaseUrl
+                          ? "عنوان الربط مضبوط"
+                          : "عنوان الربط غير مضبوط"}
                       </div>
                     </div>
 
                     <div className="grid gap-3 sm:grid-cols-3">
-                      <Flag label="تنفيذ الطلبات" enabled={supplier.fulfillmentEnabled} />
-                      <Flag label="مزامنة المخزون" enabled={supplier.inventorySyncEnabled} />
+                      <Flag
+                        label="تنفيذ الطلبات"
+                        enabled={supplier.fulfillmentEnabled}
+                      />
+                      <Flag
+                        label="مزامنة المخزون"
+                        enabled={supplier.inventorySyncEnabled}
+                      />
                       <div className="rounded-xl border border-neutral-100 p-3">
-                        <p className="text-caption text-muted-foreground">آخر تحديث للسجل</p>
-                        <p className="mt-2 text-body-sm font-semibold text-foreground">{formatDate(supplier.updatedAt)}</p>
+                        <p className="text-caption text-muted-foreground">
+                          آخر تحديث للسجل
+                        </p>
+                        <p className="mt-2 text-body-sm font-semibold text-foreground">
+                          {formatDate(supplier.updatedAt)}
+                        </p>
                       </div>
                     </div>
                   </article>
@@ -216,7 +284,10 @@ export default function AdminSuppliersPage() {
           </section>
 
           <p className="text-caption leading-6 text-muted-foreground">
-            هذه الشاشة للقراءة فقط. لا تعدّل عنوان API أو بيانات الربط ولا تعرض حالة uptime أو صحة اتصال؛ Backend الحالي لا يوفّر فحص صحة موثوقاً، كما أن تحرير apiBaseUrl يحتاج ضوابط SSRF وقائمة سماح قبل فتحه من لوحة الإدارة.
+            هذه الشاشة للقراءة فقط. لا تعدّل عنوان API أو بيانات الربط ولا تعرض
+            حالة uptime أو صحة اتصال؛ Backend الحالي لا يوفّر فحص صحة موثوقاً، كما
+            أن تحرير apiBaseUrl يحتاج ضوابط SSRF وقائمة سماح قبل فتحه من لوحة
+            الإدارة.
           </p>
         </div>
       </main>

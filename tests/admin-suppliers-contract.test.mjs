@@ -7,7 +7,9 @@ async function read(path) {
 }
 
 test("supplier integration service only reads the protected paginated admin endpoint", async () => {
-  const source = await read("src/features/admin/suppliers/services/admin-supplier-api.service.ts");
+  const source = await read(
+    "src/features/admin/suppliers/services/admin-supplier-api.service.ts",
+  );
   assert.match(source, /\/api\/v1\/admin\/suppliers/);
   assert.match(source, /page=\$\{safePage\}/);
   assert.doesNotMatch(source, /method:\s*"(POST|PUT|PATCH|DELETE)"/);
@@ -20,7 +22,10 @@ test("supplier integration UI is read-only and does not expose the supplier API 
   assert.match(page, /inventorySyncEnabled/);
   assert.match(page, /apiBaseUrl \?/);
   assert.match(page, /للقراءة فقط/);
-  assert.doesNotMatch(page, /apiBaseUrl\}\}|supplier\.apiBaseUrl\}|updateAdminSupplier|createAdminSupplier|deleteAdminSupplier/);
+  assert.doesNotMatch(
+    page,
+    /apiBaseUrl\}\}|supplier\.apiBaseUrl\}|updateAdminSupplier|createAdminSupplier|deleteAdminSupplier/,
+  );
 });
 
 test("supplier integration overview is reachable from guarded admin navigation and dashboard", async () => {
