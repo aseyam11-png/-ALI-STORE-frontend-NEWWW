@@ -48,7 +48,10 @@ test("shipment cancellation and delivery require confirmation and reload order a
 
 test("shipment workspace does not offer unsupported manual shipment creation", async () => {
   const page = await read("src/app/(admin)/admin/shipments/page.tsx");
-  assert.match(page, /لا يدعم Backend إنشاء شحنة يدوياً/);
+  assert.match(
+      page,
+      /لا يدعم Backend إنشاء\s+شحنة يدوياً/,
+    );
   assert.doesNotMatch(
     page,
     /createShipment|createAdminShipment|method:\s*"POST"/,
