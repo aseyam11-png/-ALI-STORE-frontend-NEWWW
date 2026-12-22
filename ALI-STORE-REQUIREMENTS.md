@@ -1,7 +1,7 @@
 # ALI STORE — Gaza Operations & Admin Requirements
 
 **Document status:** Requirements baseline and code-review snapshot  
-**Reviewed:** 2026-12-22  
+**Reviewed:** 2026-12-22 (updated after admin PR repairs)  
 **Target market:** Gaza Strip, Palestine  
 **Product model:** B2C, single merchant  
 **Implementation status:** This document records approved requirements and verified gaps. It does not claim that the required features are implemented.
@@ -21,6 +21,25 @@ The operating model is **manual procurement + store-owned stock**, not supplier 
 Actors remain **Customer** and **Admin**. Supplier accounts, supplier dashboards, vendor storefronts, seller roles, marketplace behavior, commissions, and payouts are out of scope. Admin employees who perform operations must be identified in the audit trail by their authenticated Admin identity; introducing a separate staff role requires a separate approval.
 
 Supplier API inventory synchronization and automatic supplier fulfillment are not part of the target operating model. Existing integrations must not be assumed to be needed merely because they exist in the current code.
+
+## 1.1 Confirmed business decisions
+
+The following points were explicitly confirmed by the store owner and are fixed requirements for the current design:
+
+- **Gaza is the target market.** The store is a single-merchant B2C business selling to customers in the Gaza Strip.
+- **Suppliers are physical, local suppliers.** Staff enter supplier details and purchasing transactions manually. Suppliers do not receive accounts or access to an admin/supplier portal.
+- **The store owns its stock.** Goods are purchased from suppliers and become store inventory after physical receipt is recorded. Normal customer orders do not trigger supplier availability checks or remote supplier fulfillment.
+- **Stock is deducted when the customer purchase/order is successfully recorded.** The deduction must be atomic and idempotent; retries must not double-deduct. The final implementation may keep a separate reservation/available quantity for concurrent checkout, but the customer-visible available balance must decrease immediately.
+- **Purchasing records include wholesale cost and supplier balances.** The system must record how much was purchased, how much was paid, and how much remains owed to each supplier.
+- **Sales are managed in monthly spreadsheet-like registers.** Staff must be able to choose a month, search by the original sale date and customer name, and see the sold products and quantities. This is a sales register, not a mandatory customer-profile workspace.
+- **Returns use a separate register.** Staff find the original sale by sale date and customer, select the exact product line(s) and return quantities, and can record partial or full returns.
+- **A return must not delete the original sale.** The original row remains in its original month and is marked partially returned or fully returned; the return is also automatically listed in the Returns register and linked to the original sale.
+- **Returned goods update inventory automatically after physical receipt and inspection.** Sellable goods return to sellable inventory; damaged or unsellable goods are recorded separately and do not become available for resale.
+- **Accounting must distinguish sales, wholesale cost, supplier amounts owed, cash actually collected, returns/refunds, expenses, and profit.** An order total is not treated as collected cash merely because an order exists.
+- **No marketplace model is permitted.** Supplier records are internal procurement records; there are no sellers, supplier accounts, commissions, or supplier payouts.
+
+The following decisions are **not** confirmed and must not be guessed: the default store currency, inventory costing method (FIFO or weighted average), delivery operating model/fees, offline in-person sales entry, and launch support for local electronic wallets.
+
 
 ## 2. Core operating workflows
 
@@ -210,7 +229,7 @@ PR #125 reference: [PR #125](https://github.com/aseyam11-png/-ALI-STORE-frontend
 
 ### 3.3 Product creation PR #124 — still Draft / not merged
 
-PR #124 adds `/admin/products/new` and posts to the Admin-protected product creation API. The reviewed code hard-codes `currency: "SAR"` and labels the selling price and supplier cost in SAR. This is incompatible with the newly confirmed Gaza target until currency becomes configurable and the default is explicitly selected.
+PR #124 adds `/admin/products/new` and posts to the Admin-protected product creation API. Its frontend form and request type have been changed to stop hard-coding `SAR`, and labels now refer to the store currency. This is only the frontend-side correction: Backend `ProductService` on `main` still hard-codes `STORE_CURRENCY = "SAR"` and defaults missing currency to SAR. Therefore the currency issue is **not fully fixed**, and PR #124 must remain blocked from merge/Production until the store owner selects a single default currency and Backend configuration, catalog filtering, and the database contract are updated together.
 
 PR #124 reference: [PR #124](https://github.com/aseyam11-png/-ALI-STORE-frontend-NEWWW/pull/124).
 
@@ -229,9 +248,9 @@ PR #124 reference: [PR #124](https://github.com/aseyam11-png/-ALI-STORE-frontend
 | HIGH | Order lifecycle is supplier-fulfilment dependent | `OrderService.createOrder` rejects products without supplier mapping and reserves stock; PROCESSING checks supplier and payment requirements | Refactor for pre-purchased store-owned inventory; make successful sale stock deduction atomic/idempotent and cancellation reversal explicit |
 | HIGH | No manual purchasing and receiving ledger | No purchase/receipt package or source records in reviewed Backend tree; inventory UI replaces quantity | Add purchase documents, supplier statement, receiving confirmations, and immutable stock movement records |
 | HIGH | No partial product-return workflow | No returns package/controller or return state in current order status enum; payment refund is separate | Add return records, partial quantities, inspection status, restock/damaged disposition, refund accounting |
-| HIGH | Currency mismatch in product creation | PR #124 sends `currency: "SAR"` | Remove hard-coded SAR and use approved configurable currency |
+| HIGH | Currency configuration remains a release blocker | PR #124 frontend no longer sends a hard-coded SAR value, but Backend `ProductService` still defines `STORE_CURRENCY = "SAR"` and uses it as the default and catalog filter | Decide one store-wide Gaza currency, then externalize it as validated Backend configuration and align database, storefront, product creation, orders, and accounting before Production |
 | MEDIUM | Supplier UI models integrations, not local procurement | PR #125 supplier page is read-only and offers API inventory sync; Supplier entity lacks contact/address fields | Replace with manual supplier profile and purchasing workspace |
-| MEDIUM | PR #125 required checks are not all green on current head | Frontend Quality Gates failed Prettier on three files; Security Static & Supply Chain failed OSV due to minimatch 11.0.8 (low severity; fixed version 11.0.10). CodeQL was skipped | Fix formatting, update lockfile to fixed dependency, rerun checks, and do not merge until required checks pass |
+| MEDIUM | PR #125 follow-up CI is pending after repair commits | Three Prettier files were reformatted; the scoped override and lockfile entry were updated from minimatch 11.0.8 to 11.0.10 using the verified package integrity. The previously observed CodeQL workflow was skipped | Re-run Frontend Quality Gates and Security Static & Supply Chain on the latest PR head; require successful fresh runs before merge |
 | MEDIUM | Latest PR #125 preview not verified | PR description reports team build-rate limit; its last READY preview predates the latest PR head | Obtain Preview for the exact head and verify API flows before merge |
 | MEDIUM | Finance module is payment-centric | Finance page aggregates the loaded payment page (up to 100 records) and shows payment/COD/reconciliation values | Build proper sales, COGS, supplier payable, expenses, cash and profit ledgers using server aggregates |
 | LOW | Customer list scaling | PR #125 notes Backend user list has no pagination | Add server-side pagination/search before customer volume grows |
@@ -279,6 +298,6 @@ Until decided, implementation must not silently assume these values.
 
 ## 8. Review verdict
 
-**Do not merge PR #125 or #124 as-is.** PR #125 contains useful admin foundations but its supplier/inventory/fulfillment assumptions must be adapted to manual procurement and store-owned stock, and its current required checks include failures. PR #124 is a useful product-creation slice, but its SAR hard-code must be removed and it must align with the approved currency configuration.
+**Do not merge PR #125 or #124 yet.** PR #125 contains useful admin foundations but its supplier/inventory/fulfillment assumptions must be adapted to manual procurement and store-owned stock. Its three known Prettier failures and minimatch dependency finding have been patched on the PR branch, but fresh CI results are still required. PR #124 no longer hard-codes SAR in its frontend form; however, Backend still defaults and filters the catalog to SAR, so the currency blocker remains until a single store currency is chosen and made configurable across the system.
 
 This document is the requirements baseline for the next implementation stages. Feature status must be updated only after code, tests, and Preview evidence confirm the behavior.
