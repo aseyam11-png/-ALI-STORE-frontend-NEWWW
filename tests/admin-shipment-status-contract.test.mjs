@@ -40,6 +40,7 @@ test("shipment workspace only offers fulfillment transitions that are safe at sh
   assert.ok(page.includes("getAdminOrders"));
   assert.ok(page.includes("flatMap"));
 });
+
 test("shipment delivery requires confirmation and order cancellation stays on the order workflow", async () => {
   const page = await read("src/app/(admin)/admin/shipments/page.tsx");
   assert.ok(page.includes("window.confirm"));
@@ -53,6 +54,7 @@ test("shipment delivery requires confirmation and order cancellation stays on th
   assert.ok(page.includes("busyId"));
   assert.doesNotMatch(page, /setInterval|setTimeout|automatic.*retry/i);
 });
+
 test("shipment workspace does not offer unsupported manual shipment creation", async () => {
   const page = await read("src/app/(admin)/admin/shipments/page.tsx");
   assert.match(page, /لا يدعم Backend إنشاء\s+شحنة يدوياً/);
