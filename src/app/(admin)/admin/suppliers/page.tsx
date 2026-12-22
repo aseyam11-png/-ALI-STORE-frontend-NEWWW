@@ -103,7 +103,6 @@ export default function AdminSuppliersPage() {
     (supplier) => supplier.status === "ACTIVE" && supplier.inventorySyncEnabled,
   ).length;
 
-
   return (
     <AdminShell>
       <main dir="rtl" className="min-h-screen bg-background">
@@ -295,7 +294,6 @@ export default function AdminSuppliersPage() {
                         </p>
                       </div>
                     ) : null}
-
                   </article>
                 ))}
               </div>
