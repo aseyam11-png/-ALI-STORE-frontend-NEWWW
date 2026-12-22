@@ -283,13 +283,14 @@ export default function AdminSuppliersPage() {
                         role="note"
                         className="space-y-2 rounded-xl border border-warning-100 bg-warning-surface/40 p-4"
                       >
-                        <p className="text-body-sm font-semibold text-warning-800">
+                        <p className="text-body-sm font-bold text-warning-800">
                           المزامنة اليدوية موقوفة مؤقتاً
                         </p>
                         <p className="text-caption leading-6 text-warning-800">
-                          لن نرسل طلباً إلى عنوان المورد أو نغيّر المخزون والتكلفة
-                          قبل اعتماد حماية SSRF في Backend. يلزم دمج مراجعة الحماية
-                          أولاً، ثم ضبط SUPPLIER_INVENTORY_ALLOWED_HOSTS وتقييد
+                          لن نرسل طلباً إلى عنوان المورد أو نغيّر المخزون،
+                          والتكلفة قبل اعتماد حماية SSRF في Backend.
+                          يلزم دمج مراجعة الحماية أولاً، ثم ضبط
+                          SUPPLIER_INVENTORY_ALLOWED_HOSTS وتقييد
                           الاتصالات الصادرة إلى عناوين الموردين المعتمدة.
                         </p>
                       </div>
