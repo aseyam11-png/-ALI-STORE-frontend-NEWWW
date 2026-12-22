@@ -19,9 +19,9 @@ test("admin shipment client uses the protected shipment status transition endpoi
 test("shipment workspace only offers fulfillment transitions that are safe at shipment scope", async () => {
   const page = await read("src/app/(admin)/admin/shipments/page.tsx");
   const start = page.indexOf("const allowed:");
-  const end = page.indexOf("\\n};", start);
+  const end = page.indexOf("};", start);
   assert.ok(start >= 0 && end > start, "shipment transition map exists");
-  const transitionMap = page.slice(start, end);
+  const transitionMap = page.slice(start, end + 2);
   for (const transition of [
     'PENDING: ["PROCESSING"]',
     'PROCESSING: ["SHIPPED", "IN_TRANSIT"]',
@@ -30,7 +30,10 @@ test("shipment workspace only offers fulfillment transitions that are safe at sh
     "DELIVERED: []",
     "CANCELLED: []",
   ]) {
-    assert.ok(transitionMap.includes(transition), `missing transition: ${transition}`);
+    assert.ok(
+      transitionMap.includes(transition),
+      `missing transition: ${transition}`,
+    );
   }
   assert.equal(transitionMap.includes(', "CANCELLED"'), false);
   assert.ok(page.includes("allowed[row.shipment.status]"));
