@@ -52,3 +52,17 @@ test("product creation route remains inside the admin route group", async () => 
   const layout = await read("src/app/(admin)/layout.tsx");
   assert.match(layout, /AdminRouteGuard/);
 });
+
+test("product creation writes to the backend endpoint and opens the created admin product", async () => {
+  const service = await read(
+    "src/features/admin/products/services/admin-product-api.service.ts",
+  );
+  const page = await read("src/app/(admin)/admin/products/new/page.tsx");
+
+  assert.ok(service.includes('apiClient.requestData<AdminProduct>("/api/v1/products"'));
+  assert.match(service, /method:\s*"POST"/);
+  assert.match(service, /JSON\.stringify\(input\)/);
+  assert.match(page, /const created = await createAdminProduct/);
+  assert.ok(page.includes("router.push(`/admin/products/${created.id}` as Route)"));
+  assert.doesNotMatch(service, /currency:\s*["\x27]SAR["\x27]/);
+});
