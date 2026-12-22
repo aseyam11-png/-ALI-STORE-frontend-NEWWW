@@ -18,33 +18,38 @@ test("admin shipment client uses the protected shipment status transition endpoi
 
 test("shipment workspace only offers fulfillment transitions that are safe at shipment scope", async () => {
   const page = await read("src/app/(admin)/admin/shipments/page.tsx");
-  const transitionMap = page.match(/const allowed:[\\s\\S]*?\\n};/)?.[0] ?? "";
-  assert.match(transitionMap, /PENDING:\\s*\\["PROCESSING"\\]/);
-  assert.match(transitionMap, /PROCESSING:\\s*\\["SHIPPED",\\s*"IN_TRANSIT"\\]/);
-  assert.match(transitionMap, /SHIPPED:\\s*\\["IN_TRANSIT",\\s*"DELIVERED"\\]/);
-  assert.match(transitionMap, /IN_TRANSIT:\\s*\\["DELIVERED"\\]/);
-  assert.match(transitionMap, /DELIVERED:\\s*\\[\\]/);
-  assert.match(transitionMap, /CANCELLED:\\s*\\[\\]/);
-  assert.doesNotMatch(transitionMap, /,\\s*"CANCELLED"/);
-  assert.match(page, /allowed\\[row\\.shipment\\.status\\]/);
-  assert.match(page, /getAdminOrders/);
-  assert.match(page, /flatMap/);
+  const start = page.indexOf("const allowed:");
+  const end = page.indexOf("\\n};", start);
+  assert.ok(start >= 0 && end > start, "shipment transition map exists");
+  const transitionMap = page.slice(start, end);
+  for (const transition of [
+    'PENDING: ["PROCESSING"]',
+    'PROCESSING: ["SHIPPED", "IN_TRANSIT"]',
+    'SHIPPED: ["IN_TRANSIT", "DELIVERED"]',
+    'IN_TRANSIT: ["DELIVERED"]',
+    "DELIVERED: []",
+    "CANCELLED: []",
+  ]) {
+    assert.ok(transitionMap.includes(transition), `missing transition: ${transition}`);
+  }
+  assert.equal(transitionMap.includes(', "CANCELLED"'), false);
+  assert.ok(page.includes("allowed[row.shipment.status]"));
+  assert.ok(page.includes("getAdminOrders"));
+  assert.ok(page.includes("flatMap"));
 });
-
 test("shipment delivery requires confirmation and order cancellation stays on the order workflow", async () => {
   const page = await read("src/app/(admin)/admin/shipments/page.tsx");
-  assert.match(page, /window\\.confirm/);
-  assert.match(page, /قد يصبح الطلب كله/);
-  assert.match(page, /إلغاء الشحنة غير متاح هنا/);
-  assert.match(page, /حجوزات المخزون/);
-  assert.match(page, /القسائم/);
-  assert.match(page, /الاسترداد/);
-  assert.match(page, /getAdminOrders/);
-  assert.match(page, /PAGE_SIZE/);
-  assert.match(page, /busyId/);
+  assert.ok(page.includes("window.confirm"));
+  assert.ok(page.includes("قد يصبح الطلب كله"));
+  assert.ok(page.includes("إلغاء الشحنة غير متاح هنا"));
+  assert.ok(page.includes("حجوزات المخزون"));
+  assert.ok(page.includes("القسائم"));
+  assert.ok(page.includes("الاسترداد"));
+  assert.ok(page.includes("getAdminOrders"));
+  assert.ok(page.includes("PAGE_SIZE"));
+  assert.ok(page.includes("busyId"));
   assert.doesNotMatch(page, /setInterval|setTimeout|automatic.*retry/i);
 });
-
 test("shipment workspace does not offer unsupported manual shipment creation", async () => {
   const page = await read("src/app/(admin)/admin/shipments/page.tsx");
   assert.match(page, /لا يدعم Backend إنشاء\s+شحنة يدوياً/);
