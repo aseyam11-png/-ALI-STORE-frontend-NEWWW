@@ -102,21 +102,17 @@ test("release gate: admin navigation contains only live operational modules", ()
     "/admin",
     "/admin/products",
     "/admin/orders",
+    "/admin/shipments",
     "/admin/pricing",
     "/admin/finance",
-    "/warehouse",
+    "/admin/fulfillment",
   ];
 
   for (const route of requiredRoutes) {
     assert.match(shell, new RegExp(escapeRegExp(route)));
   }
 
-  for (const legacyRoute of [
-    "/admin/reviews",
-    "/admin/shipments",
-    "/admin/support",
-    "/system",
-  ]) {
+  for (const legacyRoute of ["/admin/reviews", "/admin/support", "/system"]) {
     assert.doesNotMatch(
       shell,
       new RegExp("href:\\s*[\"']" + escapeRegExp(legacyRoute)),
