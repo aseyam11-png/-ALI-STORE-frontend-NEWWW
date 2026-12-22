@@ -84,7 +84,6 @@ export type CreateAdminProductInput = {
   name: string;
   description?: string;
   price: number;
-  currency: "SAR";
   categoryId: number;
   brandId?: number;
   imageUrl?: string;
