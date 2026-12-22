@@ -16,30 +16,29 @@ test("admin shipment client uses the protected shipment status transition endpoi
   assert.match(service, /Invalid shipment id/);
 });
 
-test("shipment workspace mirrors the backend transition state machine", async () => {
+test("shipment workspace only offers fulfillment transitions that are safe at shipment scope", async () => {
   const page = await read("src/app/(admin)/admin/shipments/page.tsx");
-  assert.match(page, /PENDING:\s*\["PROCESSING",\s*"CANCELLED"\]/);
-  assert.match(
-    page,
-    /PROCESSING:\s*\["SHIPPED",\s*"IN_TRANSIT",\s*"CANCELLED"\]/,
-  );
-  assert.match(
-    page,
-    /SHIPPED:\s*\["IN_TRANSIT",\s*"DELIVERED",\s*"CANCELLED"\]/,
-  );
-  assert.match(page, /IN_TRANSIT:\s*\["DELIVERED",\s*"CANCELLED"\]/);
-  assert.match(page, /DELIVERED:\s*\[\]/);
-  assert.match(page, /CANCELLED:\s*\[\]/);
-  assert.match(page, /allowed\[row\.shipment\.status\]/);
+  const transitionMap = page.match(/const allowed:[\\s\\S]*?\\n};/)?.[0] ?? "";
+  assert.match(transitionMap, /PENDING:\\s*\\["PROCESSING"\\]/);
+  assert.match(transitionMap, /PROCESSING:\\s*\\["SHIPPED",\\s*"IN_TRANSIT"\\]/);
+  assert.match(transitionMap, /SHIPPED:\\s*\\["IN_TRANSIT",\\s*"DELIVERED"\\]/);
+  assert.match(transitionMap, /IN_TRANSIT:\\s*\\["DELIVERED"\\]/);
+  assert.match(transitionMap, /DELIVERED:\\s*\\[\\]/);
+  assert.match(transitionMap, /CANCELLED:\\s*\\[\\]/);
+  assert.doesNotMatch(transitionMap, /,\\s*"CANCELLED"/);
+  assert.match(page, /allowed\\[row\\.shipment\\.status\\]/);
   assert.match(page, /getAdminOrders/);
   assert.match(page, /flatMap/);
 });
 
-test("shipment cancellation and delivery require confirmation and reload order aggregates", async () => {
+test("shipment delivery requires confirmation and order cancellation stays on the order workflow", async () => {
   const page = await read("src/app/(admin)/admin/shipments/page.tsx");
-  assert.match(page, /window\.confirm/);
-  assert.match(page, /إلغاء الشحنة نهائي/);
+  assert.match(page, /window\\.confirm/);
   assert.match(page, /قد يصبح الطلب كله/);
+  assert.match(page, /إلغاء الشحنة غير متاح هنا/);
+  assert.match(page, /حجوزات المخزون/);
+  assert.match(page, /القسائم/);
+  assert.match(page, /الاسترداد/);
   assert.match(page, /getAdminOrders/);
   assert.match(page, /PAGE_SIZE/);
   assert.match(page, /busyId/);
