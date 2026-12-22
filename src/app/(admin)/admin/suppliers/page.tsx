@@ -159,9 +159,9 @@ export default function AdminSuppliersPage() {
             />
             <AdminMetricCard
               icon={Warehouse}
-              label="مزامنة المخزون مفعّلة"
+              label="تهيئة مزامنة المخزون"
               value={String(inventorySyncCount)}
-              detail="ضمن السجلات المحمّلة"
+              detail="إعداد المورد فقط؛ التنفيذ موقوف مؤقتاً"
             />
           </div>
 
