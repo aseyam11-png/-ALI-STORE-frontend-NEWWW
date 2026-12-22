@@ -33,10 +33,12 @@ test("product creation only offers active suppliers enabled for fulfillment", as
   assert.match(page, /supplierCost/);
 });
 
-test("product creation remains a SAR draft and keeps supplier linkage optional", async () => {
+test("product creation leaves store currency to backend configuration", async () => {
   const page = await read("src/app/(admin)/admin/products/new/page.tsx");
 
-  assert.match(page, /currency: "SAR"/);
+  assert.doesNotMatch(page, /currency:\s*["\x27]SAR["\x27]/);
+  assert.match(page, /سعر البيع \(عملة المتجر\)/);
+  assert.match(page, /تكلفة المورد \(عملة المتجر\)/);
   assert.match(page, /DRAFT/);
   assert.match(page, /setSupplierId\(nextSupplierId\)/);
   assert.match(
