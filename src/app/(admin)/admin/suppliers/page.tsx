@@ -287,7 +287,9 @@ export default function AdminSuppliersPage() {
                           المزامنة اليدوية موقوفة مؤقتاً
                         </p>
                         <p className="text-caption leading-6 text-warning-800">
-                          {"لن نرسل طلباً إلى عنوان المورد أو نغيّر المخزون، والتكلفة قبل اعتماد حماية SSRF في Backend. يلزم دمج مراجعة الحماية أولاً، ثم ضبط SUPPLIER_INVENTORY_ALLOWED_HOSTS وتقييد الاتصالات الصادرة إلى عناوين الموردين المعتمدة."}
+                          {
+                            "لن نرسل طلباً إلى عنوان المورد أو نغيّر المخزون، والتكلفة قبل اعتماد حماية SSRF في Backend. يلزم دمج مراجعة الحماية أولاً، ثم ضبط SUPPLIER_INVENTORY_ALLOWED_HOSTS وتقييد الاتصالات الصادرة إلى عناوين الموردين المعتمدة."
+                          }
                         </p>
                       </div>
                     ) : null}
@@ -298,7 +300,9 @@ export default function AdminSuppliersPage() {
           </section>
 
           <p className="text-caption leading-6 text-muted-foreground">
-            {"لا تعدّل هذه الشاشة عنوان API أو بيانات الربط، ولا تعرض حالة uptime أو صحة اتصال. تظل المزامنة اليدوية معطّلة حتى اعتماد حماية SSRF وتهيئة قائمة السماح SUPPLIER_INVENTORY_ALLOWED_HOSTS وضوابط الشبكة الصادرة، ثم التحقق من هذه الإعدادات في بيئة Preview."}
+            {
+              "لا تعدّل هذه الشاشة عنوان API أو بيانات الربط، ولا تعرض حالة uptime أو صحة اتصال. تظل المزامنة اليدوية معطّلة حتى اعتماد حماية SSRF وتهيئة قائمة السماح SUPPLIER_INVENTORY_ALLOWED_HOSTS وضوابط الشبكة الصادرة، ثم التحقق من هذه الإعدادات في بيئة Preview."
+            }
           </p>
         </div>
       </main>
