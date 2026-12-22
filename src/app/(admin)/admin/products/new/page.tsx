@@ -143,7 +143,6 @@ export default function NewAdminProductPage() {
         name: name.trim(),
         description: description.trim() || undefined,
         price: parsedPrice,
-        currency: "SAR",
         categoryId: parsedCategory,
         brandId: parsedBrandId,
         sku: sku.trim() || undefined,
@@ -243,7 +242,7 @@ export default function NewAdminProductPage() {
                   </select>
                 </label>
                 <Field
-                  label="سعر البيع (SAR)"
+                  label="سعر البيع (عملة المتجر)"
                   value={price}
                   onChange={setPrice}
                   type="number"
@@ -347,7 +346,7 @@ export default function NewAdminProductPage() {
                         onChange={setSupplierProductId}
                       />
                       <Field
-                        label="تكلفة المورد (SAR)"
+                        label="تكلفة المورد (عملة المتجر)"
                         value={supplierCost}
                         onChange={setSupplierCost}
                         type="number"
