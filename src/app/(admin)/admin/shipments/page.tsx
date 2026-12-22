@@ -386,8 +386,8 @@ export default function AdminShipmentsPage() {
           </section>
 
           <p className="text-caption leading-6 text-muted-foreground">
-            تعرض الصفحة الشحنات المرتبطة بالطلبات فقط؛ لا يدعم Backend إنشاء شحنة
-            يدوياً من هذه الشاشة.
+            تعرض الصفحة الشحنات المرتبطة بالطلبات فقط؛
+            لا يدعم Backend إنشاء شحنة يدوياً من هذه الشاشة.
           </p>
         </div>
       </main>
