@@ -90,9 +90,7 @@ export default function AdminShipmentsPage() {
       })
       .catch((err) => {
         if (active) {
-          setError(
-            err instanceof Error ? err.message : "تعذر تحميل الشحنات.",
-          );
+          setError(err instanceof Error ? err.message : "تعذر تحميل الشحنات.");
         }
       })
       .finally(() => {
@@ -193,9 +191,7 @@ export default function AdminShipmentsPage() {
               className="inline-flex h-10 items-center gap-2 rounded-xl border border-neutral-200 bg-surface px-4 text-body-sm font-medium text-neutral-700 disabled:opacity-50"
             >
               <RefreshCcw
-                className={
-                  "h-4 w-4 " + (loading ? "animate-spin" : "")
-                }
+                className={"h-4 w-4 " + (loading ? "animate-spin" : "")}
                 aria-hidden="true"
               />
               تحديث
@@ -226,9 +222,7 @@ export default function AdminShipmentsPage() {
               icon={Truck}
               label="شحنات الصفحة"
               value={String(rows.length)}
-              detail={
-                "ضمن " + orders.length + " طلباً من أصل " + totalOrders
-              }
+              detail={"ضمن " + orders.length + " طلباً من أصل " + totalOrders}
             />
             <AdminMetricCard
               icon={Truck}
@@ -301,7 +295,9 @@ export default function AdminShipmentsPage() {
                   </span>
                   <button
                     type="button"
-                    disabled={page + 1 >= totalPages || loading || busyId !== null}
+                    disabled={
+                      page + 1 >= totalPages || loading || busyId !== null
+                    }
                     onClick={() => void load(page + 1)}
                     aria-label="الصفحة التالية"
                     className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-neutral-200 disabled:opacity-40"
@@ -386,8 +382,8 @@ export default function AdminShipmentsPage() {
           </section>
 
           <p className="text-caption leading-6 text-muted-foreground">
-            تعرض الصفحة الشحنات المرتبطة بالطلبات فقط؛
-            لا يدعم Backend إنشاء شحنة يدوياً من هذه الشاشة.
+            تعرض الصفحة الشحنات المرتبطة بالطلبات فقط؛ لا يدعم Backend إنشاء
+            شحنة يدوياً من هذه الشاشة.
           </p>
         </div>
       </main>
