@@ -123,7 +123,7 @@ test(
     for (const legacyRoute of ["/admin/reviews", "/admin/support", "/system"]) {
       assert.doesNotMatch(
         shell,
-        new RegExp("href:\s*[\"']" + escapeRegExp(legacyRoute)),
+        new RegExp("href:\\s*[\"']" + escapeRegExp(legacyRoute)),
       );
     }
   },
