@@ -25,10 +25,10 @@ type Status = BackendShipment["status"];
 type ShipmentRow = { order: AdminOrder; shipment: BackendShipment };
 
 const allowed: Record<Status, Status[]> = {
-  PENDING: ["PROCESSING", "CANCELLED"],
-  PROCESSING: ["SHIPPED", "IN_TRANSIT", "CANCELLED"],
-  SHIPPED: ["IN_TRANSIT", "DELIVERED", "CANCELLED"],
-  IN_TRANSIT: ["DELIVERED", "CANCELLED"],
+  PENDING: ["PROCESSING"],
+  PROCESSING: ["SHIPPED", "IN_TRANSIT"],
+  SHIPPED: ["IN_TRANSIT", "DELIVERED"],
+  IN_TRANSIT: ["DELIVERED"],
   DELIVERED: [],
   CANCELLED: [],
 };
@@ -136,9 +136,7 @@ export default function AdminShipmentsPage() {
     const impact =
       next === "DELIVERED"
         ? "قد يصبح الطلب كله تم التوصيل بعد تسليم جميع شحناته."
-        : next === "CANCELLED"
-          ? "إلغاء الشحنة نهائي وقد يُلغى الطلب عند إلغاء كل شحناته."
-          : "قد تتغير حالة الطلب الإجمالية وفق حالات الشحنات الأخرى.";
+        : "قد تتغير حالة الطلب الإجمالية وفق حالات الشحنات الأخرى.";
 
     const confirmation =
       "تحديث الشحنة #" +
@@ -383,7 +381,9 @@ export default function AdminShipmentsPage() {
 
           <p className="text-caption leading-6 text-muted-foreground">
             تعرض الصفحة الشحنات المرتبطة بالطلبات فقط؛ لا يدعم Backend إنشاء
-            شحنة يدوياً من هذه الشاشة.
+            شحنة يدوياً من هذه الشاشة. إلغاء الشحنة غير متاح هنا لأن إلغاء الطلب
+            يجب أن يمر عبر مسار إدارة الطلبات الذي يحرر حجوزات المخزون ومهام
+            التنفيذ والقسائم ويجهّز الاسترداد عند انطباقه.
           </p>
         </div>
       </main>
