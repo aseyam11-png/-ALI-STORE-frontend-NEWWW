@@ -1,6 +1,8 @@
 export function normalizeWhatsAppPhoneNumber(rawPhone: string | undefined): string | null {
   if (!rawPhone) return null;
-  const digits = rawPhone.replace(/\D/g, "").replace(/^00/, "");
+  const candidate = rawPhone.trim();
+  if (!/^(?:\+|00)?[0-9\s().-]+$/.test(candidate)) return null;
+  const digits = candidate.replace(/\D/g, "").replace(/^00/, "");
   if (!/^[1-9]\d{6,14}$/.test(digits)) return null;
   return digits;
 }
