@@ -2,24 +2,46 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { CheckCircle2, MessageCircle, Minus, Plus, ShoppingCart, Zap } from "lucide-react";
+import {
+  CheckCircle2,
+  MessageCircle,
+  Minus,
+  Plus,
+  ShoppingCart,
+  Zap,
+} from "lucide-react";
 
 import { useCartStore } from "@/stores/cart-store";
-import { addBackendCartItem, mapBackendCartToLocal } from "@/features/cart/services/cart-api.service";
+import {
+  addBackendCartItem,
+  mapBackendCartToLocal,
+} from "@/features/cart/services/cart-api.service";
 import { useSession } from "@/features/auth/session";
 import { formatCurrency } from "@/features/localization/services/currency.service";
-import type { B2CProduct, B2CProductVariant } from "@/features/products/types/b2c-product.types";
-import { getVariantPrice, getVariantStock } from "@/features/products/services/variant.utils";
+import type {
+  B2CProduct,
+  B2CProductVariant,
+} from "@/features/products/types/b2c-product.types";
+import {
+  getVariantPrice,
+  getVariantStock,
+} from "@/features/products/services/variant.utils";
 import { useTranslation } from "@/lib/i18n/dictionary";
 import { trackEcommerceEvent } from "@/lib/ux/analytics";
-import { buildProductInquiryMessage, buildWhatsAppUrl } from "@/features/whatsapp/services/whatsapp-link.service";
+import {
+  buildProductInquiryMessage,
+  buildWhatsAppUrl,
+} from "@/features/whatsapp/services/whatsapp-link.service";
 
 interface ProductActionsProps {
   product: B2CProduct;
   selectedVariant?: B2CProductVariant;
 }
 
-export function ProductActions({ product, selectedVariant }: ProductActionsProps) {
+export function ProductActions({
+  product,
+  selectedVariant,
+}: ProductActionsProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const session = useSession();
@@ -99,9 +121,7 @@ export function ProductActions({ product, selectedVariant }: ProductActionsProps
 
       if (session.status === "authenticated") {
         if (selectedVariant) {
-          throw new Error(
-            t("variantCartUnsupported"),
-          );
+          throw new Error(t("variantCartUnsupported"));
         }
         const numericId = Number(product.id);
         if (!Number.isInteger(numericId) || numericId < 1) {
@@ -112,10 +132,7 @@ export function ProductActions({ product, selectedVariant }: ProductActionsProps
         const backend = await addBackendCartItem(numericId, quantity);
 
         replaceItems(
-          mapBackendCartToLocal(
-            backend,
-            [...currentItems, localLine],
-          ),
+          mapBackendCartToLocal(backend, [...currentItems, localLine]),
         );
       } else {
         addLocalItem(localLine);
@@ -139,9 +156,7 @@ export function ProductActions({ product, selectedVariant }: ProductActionsProps
       return true;
     } catch (error) {
       setMessage(
-        error instanceof Error
-          ? error.message
-          : t("unableToAddToCart"),
+        error instanceof Error ? error.message : t("unableToAddToCart"),
       );
       return false;
     } finally {
@@ -167,7 +182,10 @@ export function ProductActions({ product, selectedVariant }: ProductActionsProps
     if (rawImageUrl) {
       try {
         const parsedImageUrl = new URL(rawImageUrl, window.location.origin);
-        if (parsedImageUrl.protocol === "https:" || parsedImageUrl.protocol === "http:") {
+        if (
+          parsedImageUrl.protocol === "https:" ||
+          parsedImageUrl.protocol === "http:"
+        ) {
           imageUrl = parsedImageUrl.toString();
         }
       } catch {
@@ -247,7 +265,9 @@ export function ProductActions({ product, selectedVariant }: ProductActionsProps
       </div>
 
       <div className="mt-5 flex items-center justify-between rounded-xl bg-neutral-50 px-4 py-4">
-        <span className="text-sm text-neutral-500">{t("estimatedSubtotal")}</span>
+        <span className="text-sm text-neutral-500">
+          {t("estimatedSubtotal")}
+        </span>
         <span className="text-2xl font-black text-foreground">
           {formatCurrency(subtotal, product.currency)}
         </span>
@@ -291,7 +311,10 @@ export function ProductActions({ product, selectedVariant }: ProductActionsProps
       </button>
 
       {inquiryError && (
-        <p role="alert" className="mt-3 rounded-xl bg-danger-surface px-4 py-3 text-sm font-semibold text-danger-700">
+        <p
+          role="alert"
+          className="mt-3 rounded-xl bg-danger-surface px-4 py-3 text-sm font-semibold text-danger-700"
+        >
           {inquiryError}
         </p>
       )}

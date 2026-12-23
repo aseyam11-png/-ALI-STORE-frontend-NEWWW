@@ -265,8 +265,8 @@ export default function OrderConfirmationPage() {
                   )}
 
                   <div className="rounded-xl bg-info-surface p-3 text-xs leading-5 text-neutral-700">
-                    طريقة الدفع: عند الاستلام بعد تأكيد الطلب عبر WhatsApp.
-                    لا تتم معالجة أي دفعة إلكترونية.
+                    طريقة الدفع: عند الاستلام بعد تأكيد الطلب عبر WhatsApp. لا
+                    تتم معالجة أي دفعة إلكترونية.
                   </div>
                 </div>
               </section>

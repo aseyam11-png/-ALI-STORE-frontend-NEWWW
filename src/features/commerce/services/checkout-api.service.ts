@@ -9,32 +9,21 @@ import {
 
 export type { BackendCart };
 
-export {
-  getBackendCart,
-  mapBackendCartToLocal,
-  replaceBackendCart,
-};
+export { getBackendCart, mapBackendCartToLocal, replaceBackendCart };
 
 export async function createBackendOrder(input: {
   shippingAddress: string;
   couponCode?: string;
   idempotencyKey: string;
 }): Promise<BackendOrder> {
-  return apiClient.requestData<BackendOrder>(
-    "/api/v1/orders",
-    {
-      method: "POST",
-      headers: {
-        "Idempotency-Key": input.idempotencyKey,
-      },
-      body: JSON.stringify({
-        shippingAddress:
-          input.shippingAddress,
-        ...(input.couponCode
-          ? { couponCode: input.couponCode }
-          : {}),
-      }),
+  return apiClient.requestData<BackendOrder>("/api/v1/orders", {
+    method: "POST",
+    headers: {
+      "Idempotency-Key": input.idempotencyKey,
     },
-  );
+    body: JSON.stringify({
+      shippingAddress: input.shippingAddress,
+      ...(input.couponCode ? { couponCode: input.couponCode } : {}),
+    }),
+  });
 }
-

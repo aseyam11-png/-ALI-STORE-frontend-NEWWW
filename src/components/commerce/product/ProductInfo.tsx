@@ -1,14 +1,11 @@
 "use client";
 
-import {
-  CheckCircle2,
-  Heart,
-  ShieldCheck,
-  Star,
-  Truck,
-} from "lucide-react";
+import { CheckCircle2, Heart, ShieldCheck, Star, Truck } from "lucide-react";
 
-import type { B2CProduct, B2CProductVariant } from "@/features/products/types/b2c-product.types";
+import type {
+  B2CProduct,
+  B2CProductVariant,
+} from "@/features/products/types/b2c-product.types";
 import { useState } from "react";
 import { formatCurrency } from "@/features/localization/services/currency.service";
 import { WishlistButton } from "@/components/commerce/WishlistButton";
@@ -21,27 +18,21 @@ interface ProductInfoProps {
   product: B2CProduct;
 }
 
-export function ProductInfo({
-  product,
-}: ProductInfoProps) {
-  const [selectedVariant, setSelectedVariant] = useState<B2CProductVariant | undefined>(undefined);
+export function ProductInfo({ product }: ProductInfoProps) {
+  const [selectedVariant, setSelectedVariant] = useState<
+    B2CProductVariant | undefined
+  >(undefined);
   const stock = selectedVariant?.stock ?? product.stock;
   const activePrice = selectedVariant?.price ?? product.price;
-  const available =
-    selectedVariant
-      ? selectedVariant.available && stock > 0
-      : product.stockStatus === "in_stock" || product.stockStatus === "low_stock";
-  const galleryImages = product.images.map(
-    (image) => image.url,
-  );
+  const available = selectedVariant
+    ? selectedVariant.available && stock > 0
+    : product.stockStatus === "in_stock" || product.stockStatus === "low_stock";
+  const galleryImages = product.images.map((image) => image.url);
 
   return (
     <div className="grid gap-8 pb-20 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:pb-0">
       <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
-        <ProductGallery
-          images={galleryImages}
-          productName={product.name}
-        />
+        <ProductGallery images={galleryImages} productName={product.name} />
       </div>
 
       <div className="min-w-0">
@@ -55,8 +46,6 @@ export function ProductInfo({
             </span>
           )}
         </div>
-
-        
 
         <div className="mt-1 flex items-start gap-4">
           <h1 className="min-w-0 flex-1 text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl">
@@ -84,10 +73,14 @@ export function ProductInfo({
             <span className="inline-flex items-center gap-1.5 rounded-lg bg-warning-surface px-2.5 py-1.5 text-body-sm font-medium text-warning-700">
               <Star className="h-4 w-4 fill-warning-500 text-warning-500" />
               {product.rating.toFixed(1)}
-              <span className="text-neutral-500">({product.reviewCount.toLocaleString()})</span>
+              <span className="text-neutral-500">
+                ({product.reviewCount.toLocaleString()})
+              </span>
             </span>
           ) : (
-            <span className="rounded-lg bg-neutral-100 px-2.5 py-1.5 text-body-sm font-medium text-neutral-500">لا توجد تقييمات بعد</span>
+            <span className="rounded-lg bg-neutral-100 px-2.5 py-1.5 text-body-sm font-medium text-neutral-500">
+              لا توجد تقييمات بعد
+            </span>
           )}
           <span className="rounded-lg border border-neutral-200 bg-surface px-2.5 py-1.5 text-[10px] font-mono text-neutral-500">
             SKU: {product.sku}
@@ -100,27 +93,23 @@ export function ProductInfo({
               {formatCurrency(activePrice, product.currency)}
             </span>
 
-            {product.originalPrice &&
-              product.originalPrice > activePrice && (
-                <span className="mb-1 text-sm font-semibold text-neutral-400 line-through">
-                  {formatCurrency(
-                    product.originalPrice,
-                    product.currency,
-                  )}
-                </span>
-              )}
+            {product.originalPrice && product.originalPrice > activePrice && (
+              <span className="mb-1 text-sm font-semibold text-neutral-400 line-through">
+                {formatCurrency(product.originalPrice, product.currency)}
+              </span>
+            )}
           </div>
 
           <div className="mt-3 flex items-center gap-2">
             {product.stockStatus === "unknown" && !selectedVariant ? (
-              <span className="text-xs font-bold text-neutral-500">يتم التحقق من التوفر</span>
+              <span className="text-xs font-bold text-neutral-500">
+                يتم التحقق من التوفر
+              </span>
             ) : available ? (
               <>
                 <CheckCircle2 className="h-4 w-4 text-success-600" />
                 <span className="text-xs font-bold text-success-700">
-                  {stock <= 5
-                    ? "متبقي " + stock + " فقط"
-                    : stock + " متوفر"}
+                  {stock <= 5 ? "متبقي " + stock + " فقط" : stock + " متوفر"}
                 </span>
               </>
             ) : (
@@ -132,11 +121,13 @@ export function ProductInfo({
         </div>
 
         {product.variants.length > 0 && (
-          <div className="mt-7 rounded-xl border border-neutral-200 bg-surface p-5"><VariantSelector
+          <div className="mt-7 rounded-xl border border-neutral-200 bg-surface p-5">
+            <VariantSelector
               variants={product.variants}
               selectedVariantId={selectedVariant?.id}
               onChange={setSelectedVariant}
-            /></div>
+            />
+          </div>
         )}
 
         <div className="mt-7 overflow-hidden rounded-2xl border border-neutral-200 bg-surface divide-y divide-neutral-100 shadow-sm">
@@ -166,8 +157,12 @@ export function ProductInfo({
             <div className="flex gap-3">
               <ShieldCheck className="h-4 w-4 shrink-0 text-success-600" />
               <div>
-                <p className="text-xs font-bold text-neutral-800">تواصل مباشر</p>
-                <p className="mt-1 text-[11px] leading-5 text-neutral-400">استفسر عن تفاصيل المنتج والتوفر مباشرة عبر WhatsApp.</p>
+                <p className="text-xs font-bold text-neutral-800">
+                  تواصل مباشر
+                </p>
+                <p className="mt-1 text-[11px] leading-5 text-neutral-400">
+                  استفسر عن تفاصيل المنتج والتوفر مباشرة عبر WhatsApp.
+                </p>
               </div>
             </div>
           </div>
@@ -176,21 +171,19 @@ export function ProductInfo({
             <div className="flex gap-3">
               <Truck className="h-4 w-4 shrink-0 text-brand" />
               <div>
-                <p className="text-xs font-bold text-neutral-800">تنفيذ الطلب</p>
-                <p className="mt-1 text-[11px] leading-5 text-neutral-400">يتم تنسيق تنفيذ الطلب عبر ALI STORE.</p>
+                <p className="text-xs font-bold text-neutral-800">
+                  تنفيذ الطلب
+                </p>
+                <p className="mt-1 text-[11px] leading-5 text-neutral-400">
+                  يتم تنسيق تنفيذ الطلب عبر ALI STORE.
+                </p>
               </div>
             </div>
           </div>
         </div>
 
-        <ProductActions
-          product={product}
-          selectedVariant={selectedVariant}
-        />
-        <StickyAddToCart
-          product={product}
-          selectedVariant={selectedVariant}
-        />
+        <ProductActions product={product} selectedVariant={selectedVariant} />
+        <StickyAddToCart product={product} selectedVariant={selectedVariant} />
       </div>
     </div>
   );

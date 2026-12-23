@@ -14,12 +14,18 @@ test("customer UX: checkout uses WhatsApp confirmation and does not expose payme
   assert.match(source, /تأكيد الطلب عبر WhatsApp/);
   assert.match(source, /حفظ الطلب والمتابعة إلى WhatsApp/);
   assert.match(source, /الدفع عند الاستلام/);
-  assert.doesNotMatch(source, /بطاقة ائتمان|PayPal|role="radiogroup"|paymentMethod|CREDIT_CARD/);
+  assert.doesNotMatch(
+    source,
+    /بطاقة ائتمان|PayPal|role="radiogroup"|paymentMethod|CREDIT_CARD/,
+  );
 });
 
 test("customer UX: no online gateway is advertised or invoked in checkout", () => {
   const source = read("src/app/(shop)/shop/checkout/page.tsx");
-  assert.doesNotMatch(source, /Payment attention needed|Credit \/ Debit Card|بطاقة ائتمان|PayPal/);
+  assert.doesNotMatch(
+    source,
+    /Payment attention needed|Credit \/ Debit Card|بطاقة ائتمان|PayPal/,
+  );
   assert.doesNotMatch(source, /processBackendPayment|CREDIT_CARD|PAYPAL/);
   assert.match(source, /الدفع عند الاستلام/);
   assert.match(source, /WhatsApp/);

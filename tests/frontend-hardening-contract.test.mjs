@@ -7,7 +7,9 @@ async function read(path) {
 }
 
 test("shipping address client matches the complete backend CRUD contract", async () => {
-  const source = await read("src/features/addresses/services/address-api.service.ts");
+  const source = await read(
+    "src/features/addresses/services/address-api.service.ts",
+  );
 
   assert.match(source, /POST/);
   assert.match(source, /PUT/);
@@ -25,7 +27,9 @@ test("order status client sends only backend-supported order states", async () =
   const adminPage = await read("src/app/(admin)/admin/orders/page.tsx");
   const buyerOrdersPage = await read("src/app/(buyer)/buyer/orders/page.tsx");
   const buyerDashboardPage = await read("src/app/(buyer)/buyer/page.tsx");
-  const buyerOrderDetailPage = await read("src/app/(buyer)/buyer/orders/[id]/page.tsx");
+  const buyerOrderDetailPage = await read(
+    "src/app/(buyer)/buyer/orders/[id]/page.tsx",
+  );
 
   for (const [label, source] of [
     ["order service", service],
@@ -54,20 +58,27 @@ test("order status client sends only backend-supported order states", async () =
 });
 
 test("guest cart uses persistent browser storage and additive authentication migration", async () => {
-  const storage = await read("src/features/cart/services/guest-cart-storage.ts");
+  const storage = await read(
+    "src/features/cart/services/guest-cart-storage.ts",
+  );
   const service = await read("src/features/cart/services/cart-api.service.ts");
   const provider = await read("src/components/providers.tsx");
 
   assert.match(storage, /localStorage/);
   assert.match(storage, /alistore:guest-cart:v1/);
   assert.match(service, /mergeCartLines/);
-  assert.match(service, /existing\.quantity \+ toPositiveQuantity\(item\.quantity\)/);
+  assert.match(
+    service,
+    /existing\.quantity \+ toPositiveQuantity\(item\.quantity\)/,
+  );
   assert.match(provider, /readGuestCart/);
   assert.match(provider, /clearGuestCart/);
 });
 
 test("guest wishlist is persisted but cleared from guest storage after successful account hydration", async () => {
-  const storage = await read("src/features/wishlist/services/guest-wishlist-storage.ts");
+  const storage = await read(
+    "src/features/wishlist/services/guest-wishlist-storage.ts",
+  );
   const provider = await read("src/components/providers.tsx");
 
   assert.match(storage, /localStorage/);
@@ -84,7 +95,10 @@ test("authentication loss restores guest state instead of leaking authenticated 
   assert.match(provider, /replaceCart\(readGuestCart\(\)\)/);
   assert.match(provider, /replaceWishlist\(readGuestWishlist\(\)\)/);
   assert.match(provider, /replaceNotifications\(\[\]\)/);
-  assert.match(provider, /Never carry authenticated client state into a guest session/);
+  assert.match(
+    provider,
+    /Never carry authenticated client state into a guest session/,
+  );
 });
 
 test("production SSR cannot silently fall back to localhost", async () => {
@@ -100,10 +114,6 @@ test("production SSR cannot silently fall back to localhost", async () => {
   assert.match(source, /http:\/\/localhost:8080/);
 });
 
-
 test("frontend repository does not carry a second backend source tree", async () => {
-  await assert.rejects(
-    () => read("backend/pom.xml"),
-    /ENOENT|no such file/i,
-  );
+  await assert.rejects(() => read("backend/pom.xml"), /ENOENT|no such file/i);
 });

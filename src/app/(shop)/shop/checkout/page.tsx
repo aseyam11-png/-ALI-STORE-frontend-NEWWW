@@ -23,7 +23,10 @@ import { CheckoutAddressSelector } from "@/components/checkout/CheckoutAddressSe
 import { CouponInput } from "@/components/checkout/CouponInput";
 import { trackEcommerceEvent } from "@/lib/ux/analytics";
 import type { AppliedCoupon } from "@/features/coupons/types/coupon.types";
-import { buildWhatsAppUrl, normalizeWhatsAppPhoneNumber } from "@/features/whatsapp/services/whatsapp-link.service";
+import {
+  buildWhatsAppUrl,
+  normalizeWhatsAppPhoneNumber,
+} from "@/features/whatsapp/services/whatsapp-link.service";
 import {
   createBackendOrder,
   getBackendCart,
@@ -299,7 +302,9 @@ export default function CheckoutPage() {
       replaceItems(synchronizedItems);
       setServerCartTotal(synchronizedCart.totalPrice);
       setServerCartCurrency(
-        requireSarCurrency(synchronizedCart.currency ?? synchronizedItems[0]?.currency),
+        requireSarCurrency(
+          synchronizedCart.currency ?? synchronizedItems[0]?.currency,
+        ),
       );
 
       idempotencyKeyRef.current ??= crypto.randomUUID();
@@ -314,16 +319,25 @@ export default function CheckoutPage() {
           form.city,
           form.country,
           form.postalCode,
-        ].filter(Boolean).join(", "),
+        ]
+          .filter(Boolean)
+          .join(", "),
         couponCode: appliedCoupon?.coupon.code,
       });
 
-      const orderCurrency = requireSarCurrency(order.currency ?? serverCartCurrency);
-      const orderLines = order.items.map((item) =>
-        "• " + item.productName +
-        " — الكمية: " + item.quantity +
-        " — سعر الوحدة: " + formatCurrency(item.price, orderCurrency) +
-        " — الإجمالي: " + formatCurrency(item.subTotal, orderCurrency),
+      const orderCurrency = requireSarCurrency(
+        order.currency ?? serverCartCurrency,
+      );
+      const orderLines = order.items.map(
+        (item) =>
+          "• " +
+          item.productName +
+          " — الكمية: " +
+          item.quantity +
+          " — سعر الوحدة: " +
+          formatCurrency(item.price, orderCurrency) +
+          " — الإجمالي: " +
+          formatCurrency(item.subTotal, orderCurrency),
       );
 
       const message = [
@@ -337,14 +351,17 @@ export default function CheckoutPage() {
         "تفاصيل المنتجات:",
         ...orderLines,
         "",
-        "الإجمالي قبل الشحن: " + formatCurrency(order.totalAmount, orderCurrency),
+        "الإجمالي قبل الشحن: " +
+          formatCurrency(order.totalAmount, orderCurrency),
         "طريقة الدفع: عند الاستلام بعد تأكيد الطلب.",
         "يرجى تأكيد توفر المنتجات وتكلفة التوصيل قبل بدء التجهيز.",
       ].join("\n");
 
       const whatsappUrl = buildWhatsAppUrl(whatsappPhone, message);
       if (!whatsappUrl) {
-        throw new Error("تعذر تجهيز رسالة WhatsApp. احتفظ برقم الطلب ولا تنشئ طلباً مكرراً.");
+        throw new Error(
+          "تعذر تجهيز رسالة WhatsApp. احتفظ برقم الطلب ولا تنشئ طلباً مكرراً.",
+        );
       }
 
       // The backend saves the order and COD record atomically; WhatsApp is a
@@ -388,16 +405,21 @@ export default function CheckoutPage() {
               </h1>
 
               <p className="mt-3 text-sm leading-6 text-neutral-500">
-                تم حفظ طلبك في المتجر. ستفتح محادثة WhatsApp برسالة جاهزة تتضمن رقم الطلب وتفاصيله. راجع الرسالة واضغط إرسال حتى نتمكن من تأكيد الطلب معك.
+                تم حفظ طلبك في المتجر. ستفتح محادثة WhatsApp برسالة جاهزة تتضمن
+                رقم الطلب وتفاصيله. راجع الرسالة واضغط إرسال حتى نتمكن من تأكيد
+                الطلب معك.
               </p>
 
               <div className="mx-auto mt-7 max-w-md rounded-2xl bg-neutral-50 p-5 text-start">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-neutral-400">رقم الطلب</span>
-                  <span className="text-sm font-bold text-brand-ink">#{successOrderId}</span>
+                  <span className="text-sm font-bold text-brand-ink">
+                    #{successOrderId}
+                  </span>
                 </div>
                 <p className="mt-3 text-xs leading-5 text-neutral-500">
-                  الطلب محفوظ وبانتظار تأكيد التواصل عبر WhatsApp. لم يتم تنفيذ أي دفع إلكتروني.
+                  الطلب محفوظ وبانتظار تأكيد التواصل عبر WhatsApp. لم يتم تنفيذ
+                  أي دفع إلكتروني.
                 </p>
               </div>
 
@@ -674,14 +696,19 @@ export default function CheckoutPage() {
                   <div className="flex items-center gap-3">
                     <MessageCircle className="h-5 w-5 text-success-700" />
                     <div>
-                      <h2 className="text-lg font-bold text-foreground">تأكيد الطلب عبر WhatsApp</h2>
+                      <h2 className="text-lg font-bold text-foreground">
+                        تأكيد الطلب عبر WhatsApp
+                      </h2>
                       <p className="mt-1 text-xs leading-5 text-neutral-600">
-                        بعد حفظ الطلب، ستفتح محادثة برسالة جاهزة تحتوي على رقم الطلب والمنتجات وبيانات التوصيل. راجع الرسالة واضغط إرسال.
+                        بعد حفظ الطلب، ستفتح محادثة برسالة جاهزة تحتوي على رقم
+                        الطلب والمنتجات وبيانات التوصيل. راجع الرسالة واضغط
+                        إرسال.
                       </p>
                     </div>
                   </div>
                   <p className="mt-4 text-sm font-semibold text-success-800">
-                    لا يتوفر دفع إلكتروني. يتم الاتفاق على الدفع عند الاستلام بعد تأكيد الطلب.
+                    لا يتوفر دفع إلكتروني. يتم الاتفاق على الدفع عند الاستلام
+                    بعد تأكيد الطلب.
                   </p>
                 </section>
 
@@ -796,12 +823,15 @@ export default function CheckoutPage() {
                   className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand text-sm font-bold text-white transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-100"
                 >
                   <MessageCircle className="h-4 w-4" />
-                  {submitting ? "جارٍ حفظ الطلب..." : "حفظ الطلب والمتابعة إلى WhatsApp"}
+                  {submitting
+                    ? "جارٍ حفظ الطلب..."
+                    : "حفظ الطلب والمتابعة إلى WhatsApp"}
                 </button>
 
                 <div className="mt-4 rounded-xl bg-info-surface p-3">
                   <p className="text-[11px] leading-5 text-neutral-700">
-                    الطلب يُحفظ أولاً في المتجر، ثم تتواصل معنا عبر WhatsApp لتأكيد المنتجات والعنوان والدفع عند الاستلام.
+                    الطلب يُحفظ أولاً في المتجر، ثم تتواصل معنا عبر WhatsApp
+                    لتأكيد المنتجات والعنوان والدفع عند الاستلام.
                   </p>
                 </div>
               </aside>

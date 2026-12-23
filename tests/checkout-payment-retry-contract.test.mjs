@@ -12,7 +12,10 @@ test("customer order confirmation does not expose online payment retries", async
     "utf8",
   );
 
-  assert.doesNotMatch(confirmation, /processBackendPayment|retryPayment|إعادة محاولة الدفع/);
+  assert.doesNotMatch(
+    confirmation,
+    /processBackendPayment|retryPayment|إعادة محاولة الدفع/,
+  );
   assert.doesNotMatch(checkoutApi, /processBackendPayment|CREDIT_CARD|PAYPAL/);
   assert.match(confirmation, /طريقة الدفع: عند الاستلام/);
 });

@@ -1,4 +1,6 @@
-export function normalizeWhatsAppPhoneNumber(rawPhone: string | undefined): string | null {
+export function normalizeWhatsAppPhoneNumber(
+  rawPhone: string | undefined,
+): string | null {
   if (!rawPhone) return null;
   const candidate = rawPhone.trim();
   if (!/^(?:\+|00)?[0-9\s().-]+$/.test(candidate)) return null;
@@ -7,11 +9,16 @@ export function normalizeWhatsAppPhoneNumber(rawPhone: string | undefined): stri
   return digits;
 }
 
-export function buildWhatsAppUrl(rawPhone: string | undefined, message: string): string | null {
+export function buildWhatsAppUrl(
+  rawPhone: string | undefined,
+  message: string,
+): string | null {
   const phone = normalizeWhatsAppPhoneNumber(rawPhone);
   const normalizedMessage = message.trim();
   if (!phone || !normalizedMessage) return null;
-  return "https://wa.me/" + phone + "?text=" + encodeURIComponent(normalizedMessage);
+  return (
+    "https://wa.me/" + phone + "?text=" + encodeURIComponent(normalizedMessage)
+  );
 }
 
 export interface ProductInquiryMessageInput {
@@ -24,7 +31,9 @@ export interface ProductInquiryMessageInput {
   variantLabel?: string;
 }
 
-export function buildProductInquiryMessage(input: ProductInquiryMessageInput): string {
+export function buildProductInquiryMessage(
+  input: ProductInquiryMessageInput,
+): string {
   return [
     "مرحباً ALI STORE، أريد الاستفسار عن هذا المنتج:",
     "اسم المنتج: " + input.productName,
@@ -35,5 +44,7 @@ export function buildProductInquiryMessage(input: ProductInquiryMessageInput): s
     "رابط المنتج والصورة: " + input.productUrl,
     input.imageUrl ? "رابط صورة المنتج: " + input.imageUrl : "",
     "أرجو تزويدي بمزيد من التفاصيل حول المنتج والتوفر.",
-  ].filter(Boolean).join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
 }

@@ -302,9 +302,13 @@ test("checkout displays the authoritative cart subtotal before coupon and applie
 test("checkout persists the order before clearing the cart and opening WhatsApp", async () => {
   const source = await read("src/app/(shop)/shop/checkout/page.tsx");
   const orderIndex = source.indexOf("await createBackendOrder(");
-  const whatsappIndex = source.indexOf("buildWhatsAppUrl(whatsappPhone, message)");
+  const whatsappIndex = source.indexOf(
+    "buildWhatsAppUrl(whatsappPhone, message)",
+  );
   const clearIndex = source.indexOf("replaceItems([]);", orderIndex);
-  const openIndex = source.indexOf("whatsappWindow.location.href = whatsappUrl");
+  const openIndex = source.indexOf(
+    "whatsappWindow.location.href = whatsappUrl",
+  );
   assert.ok(orderIndex >= 0);
   assert.ok(whatsappIndex > orderIndex);
   assert.ok(clearIndex > whatsappIndex);
