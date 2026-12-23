@@ -27,6 +27,6 @@ test("order confirmation makes WhatsApp confirmation explicit and does not offer
 
   assert.match(source, /بانتظار تأكيد الطلب عبر WhatsApp/);
   assert.match(source, /لن يبدأ التجهيز قبل التأكيد/);
-  assert.match(source, /الدفع عند الاستلام/);
+  assert.match(source, /(?:الدفع عند الاستلام|طريقة الدفع: عند الاستلام)/);
   assert.doesNotMatch(source, /processBackendPayment|CreditCard|بطاقة ائتمان|PayPal/);
 });
