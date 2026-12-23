@@ -6,15 +6,14 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
-  CreditCard,
-  LockKeyhole,
   MapPin,
+  MessageCircle,
   Package,
-  ShieldCheck,
 } from "lucide-react";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { LocalizedPrice } from "@/components/localization/LocalizedPrice";
+import { formatCurrency } from "@/features/localization/services/currency.service";
 import { useCartStore } from "@/stores/cart-store";
 import type { CustomerAddress } from "@/features/addresses/types/address.types";
 import { getMyAddresses } from "@/features/addresses/services/address-api.service";
@@ -25,12 +24,14 @@ import { CouponInput } from "@/components/checkout/CouponInput";
 import { trackEcommerceEvent } from "@/lib/ux/analytics";
 import type { AppliedCoupon } from "@/features/coupons/types/coupon.types";
 import {
+  buildWhatsAppUrl,
+  normalizeWhatsAppPhoneNumber,
+} from "@/features/whatsapp/services/whatsapp-link.service";
+import {
   createBackendOrder,
   getBackendCart,
   mapBackendCartToLocal,
-  processBackendPayment,
   replaceBackendCart,
-  type BackendPayment,
 } from "@/features/commerce/services/checkout-api.service";
 
 interface FormState {
@@ -81,11 +82,6 @@ export default function CheckoutPage() {
     null,
   );
 
-  const [paymentMethod, setPaymentMethod] = useState("cod");
-
-  // Online payments stay disabled until a real production gateway is configured.
-  const onlinePaymentsEnabled = false;
-
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(
     null,
   );
@@ -95,12 +91,11 @@ export default function CheckoutPage() {
   >(undefined);
 
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const [successOrderId, setSuccessOrderId] = useState("");
-  const [paymentRecoveryOrderId, setPaymentRecoveryOrderId] = useState("");
+  const [whatsAppHref, setWhatsAppHref] = useState("");
   const idempotencyKeyRef = useRef<string | null>(null);
-  const [successPaymentStatus, setSuccessPaymentStatus] =
-    useState<BackendPayment["status"]>("PENDING");
 
   useEffect(() => {
     if (session.status !== "authenticated") {
@@ -261,9 +256,8 @@ export default function CheckoutPage() {
   };
 
   const placeOrder = async () => {
+    if (submitting) return;
     setError("");
-    setPaymentRecoveryOrderId("");
-    let createdOrderId = "";
 
     if (items.length === 0) {
       setError("سلتك فارغة.");
@@ -275,6 +269,21 @@ export default function CheckoutPage() {
       setError(validationError);
       return;
     }
+
+    const whatsappPhone = normalizeWhatsAppPhoneNumber(
+      process.env.NEXT_PUBLIC_WHATSAPP_BUSINESS_PHONE,
+    );
+    if (!whatsappPhone) {
+      setError(
+        "رقم WhatsApp الخاص بالمتجر غير مُعدّ بشكل صحيح. لم يتم إنشاء الطلب؛ يرجى المحاولة لاحقاً.",
+      );
+      return;
+    }
+
+    // Reserve a tab during the click gesture to avoid popup blocking after await.
+    const whatsappWindow = window.open("about:blank", "_blank");
+    if (whatsappWindow) whatsappWindow.opener = null;
+    setSubmitting(true);
 
     trackEcommerceEvent("begin_checkout", {
       currency: serverCartCurrency,
@@ -306,7 +315,7 @@ export default function CheckoutPage() {
           form.fullName,
           form.phone,
           form.address,
-          form.apartment.trim() ? `Apt ${form.apartment.trim()}` : "",
+          form.apartment.trim() ? "Apt " + form.apartment.trim() : "",
           form.city,
           form.country,
           form.postalCode,
@@ -316,147 +325,65 @@ export default function CheckoutPage() {
         couponCode: appliedCoupon?.coupon.code,
       });
 
-      createdOrderId = String(order.id);
       const orderCurrency = requireSarCurrency(
         order.currency ?? serverCartCurrency,
       );
+      const orderLines = order.items.map(
+        (item) =>
+          "• " +
+          item.productName +
+          " — الكمية: " +
+          item.quantity +
+          " — سعر الوحدة: " +
+          formatCurrency(item.price, orderCurrency) +
+          " — الإجمالي: " +
+          formatCurrency(item.subTotal, orderCurrency),
+      );
 
-      const backendPaymentMethod =
-        paymentMethod === "cod"
-          ? "CASH_ON_DELIVERY"
-          : paymentMethod === "wallet"
-            ? "PAYPAL"
-            : "CREDIT_CARD";
+      const message = [
+        "مرحباً ALI STORE، أريد تأكيد الطلب التالي:",
+        "رقم الطلب: #" + order.id,
+        "اسم العميل: " + form.fullName.trim(),
+        "رقم الهاتف: " + form.phone.trim(),
+        "عنوان التوصيل: محفوظ ضمن بيانات الطلب في ALI STORE.",
+        "",
+        "تفاصيل المنتجات:",
+        ...orderLines,
+        "",
+        "الإجمالي قبل الشحن: " +
+          formatCurrency(order.totalAmount, orderCurrency),
+        "طريقة الدفع: عند الاستلام بعد تأكيد الطلب.",
+        "يرجى تأكيد توفر المنتجات وتكلفة التوصيل قبل بدء التجهيز.",
+      ].join("\n");
 
-      // The backend order creation consumes the persisted cart. Clear the
-      // local presentation copy only after the order exists, while retaining
-      // the order id separately so a later payment failure cannot recreate
-      // the same order from an already-consumed backend cart.
-      replaceItems([]);
-
-      trackEcommerceEvent("add_payment_info", {
-        currency: orderCurrency,
-        value: order.totalAmount,
-        payment_type: backendPaymentMethod,
-      });
-
-      const payment = await processBackendPayment({
-        orderId: order.id,
-        amount: order.totalAmount,
-        method: backendPaymentMethod,
-      });
-
-      const paymentIsAccepted =
-        payment.status === "COMPLETED" ||
-        (payment.method === "CASH_ON_DELIVERY" && payment.status === "PENDING");
-
-      if (!paymentIsAccepted) {
-        setPaymentRecoveryOrderId(createdOrderId);
-        setError(
-          "The order was created, but the payment was not confirmed. " +
-            "Do not place a second order; review the existing order status.",
+      const whatsappUrl = buildWhatsAppUrl(whatsappPhone, message);
+      if (!whatsappUrl) {
+        throw new Error(
+          "تعذر تجهيز رسالة WhatsApp. احتفظ برقم الطلب ولا تنشئ طلباً مكرراً.",
         );
-        return;
       }
 
-      trackEcommerceEvent("purchase", {
-        transaction_id: createdOrderId,
-        currency: orderCurrency,
-        value: order.totalAmount,
-        payment_type: backendPaymentMethod,
-        coupon: appliedCoupon?.coupon.code,
-        items: items.map((item) => ({
-          item_id: item.productId,
-          item_name: item.name,
-          price: item.price,
-          quantity: item.quantity,
-        })),
-      });
-
+      // The backend saves the order and COD record atomically; WhatsApp is a
+      // manual confirmation channel, not a payment gateway or automatic sender.
+      replaceItems([]);
       clearCart();
-      setSuccessOrderId(createdOrderId);
-      setSuccessPaymentStatus(payment.status);
+      setWhatsAppHref(whatsappUrl);
+      setSuccessOrderId(String(order.id));
+
+      if (whatsappWindow && !whatsappWindow.closed) {
+        whatsappWindow.location.href = whatsappUrl;
+      }
     } catch (caughtError) {
-      const message =
+      if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
+      setError(
         caughtError instanceof Error
           ? caughtError.message
-          : "تعذر إنشاء الطلب. حاول مرة أخرى.";
-
-      if (createdOrderId) {
-        setPaymentRecoveryOrderId(createdOrderId);
-        setError(
-          "The order was created, but the payment could not be confirmed. " +
-            "Do not place a second order; review the existing order status.",
-        );
-        return;
-      }
-
-      setError(message);
+          : "تعذر إنشاء الطلب. حاول مرة أخرى.",
+      );
+    } finally {
+      setSubmitting(false);
     }
   };
-
-  if (paymentRecoveryOrderId) {
-    return (
-      <AppShell>
-        <main className="min-h-screen bg-background">
-          <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-            <section
-              role="alert"
-              className="rounded-3xl border border-warning-100 bg-surface p-8 shadow-sm sm:p-12"
-            >
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-warning-surface text-warning-700">
-                <CreditCard className="h-8 w-8" />
-              </div>
-
-              <p className="mt-6 text-[10px] font-bold uppercase tracking-[0.18em] text-warning-700">
-                تنبيه بشأن الدفع
-              </p>
-
-              <h1 className="mt-2 text-3xl font-bold tracking-tight text-brand-ink">
-                تم حفظ طلبك على الخادم
-              </h1>
-
-              <p className="mt-3 text-sm leading-6 text-neutral-500">
-                تعذر تأكيد الدفع في محاولة الشراء الحالية. لا ترسل طلبًا ثانيًا.
-                تم حفظ الطلب الحالي ويمكن التحقق من حالة دفعه من الخادم.
-              </p>
-
-              <div className="mt-7 rounded-2xl bg-neutral-50 p-5">
-                <div className="flex items-center justify-between gap-4">
-                  <span className="text-xs text-neutral-400">Order number</span>
-                  <span className="text-sm font-bold text-brand-ink">
-                    {paymentRecoveryOrderId}
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
-                <Link
-                  href={`/buyer/orders/${paymentRecoveryOrderId}/confirmation`}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-brand px-5 text-sm font-bold text-white"
-                >
-                  مراجعة الطلب والدفع
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-
-                <Link
-                  href="/buyer/orders"
-                  className="inline-flex h-11 items-center justify-center rounded-xl border border-neutral-200 px-5 text-sm font-bold text-neutral-700"
-                >
-                  طلباتي
-                </Link>
-              </div>
-
-              <p className="mt-5 text-center text-[11px] leading-5 text-neutral-400">
-                لم تتم إعادة إنشاء السلة لأن الخادم قام بالفعل باستهلاكها لهذا
-                الطلب.
-              </p>
-            </section>
-          </div>
-        </main>
-      </AppShell>
-    );
-  }
 
   if (successOrderId) {
     return (
@@ -469,7 +396,7 @@ export default function CheckoutPage() {
               </div>
 
               <p className="mt-6 text-[10px] font-bold uppercase tracking-[0.18em] text-success-600">
-                تم تأكيد الطلب
+                تم حفظ الطلب
               </p>
 
               <h1 className="mt-2 text-3xl font-bold tracking-tight text-brand-ink">
@@ -477,31 +404,35 @@ export default function CheckoutPage() {
               </h1>
 
               <p className="mt-3 text-sm leading-6 text-neutral-500">
-                تم إنشاء طلبك، وحالة الدفع أدناه مأخوذة مباشرة من خدمة الدفع.
-                سيظهر التتبع بعد بدء تنفيذ الطلب.
+                تم حفظ طلبك في المتجر. ستفتح محادثة WhatsApp برسالة جاهزة تتضمن
+                رقم الطلب وتفاصيله. راجع الرسالة واضغط إرسال حتى نتمكن من تأكيد
+                الطلب معك.
               </p>
 
               <div className="mx-auto mt-7 max-w-md rounded-2xl bg-neutral-50 p-5 text-start">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-neutral-400">Order number</span>
-
+                  <span className="text-xs text-neutral-400">رقم الطلب</span>
                   <span className="text-sm font-bold text-brand-ink">
-                    {successOrderId}
+                    #{successOrderId}
                   </span>
                 </div>
-
-                <div className="mt-4 flex items-center justify-between">
-                  <span className="text-xs text-neutral-400">الدفع</span>
-
-                  <span className="rounded-full bg-success-surface px-2.5 py-1 text-[10px] font-bold text-success-700">
-                    {successPaymentStatus === "COMPLETED"
-                      ? "PAID"
-                      : successPaymentStatus === "FAILED"
-                        ? "FAILED"
-                        : "PENDING"}
-                  </span>
-                </div>
+                <p className="mt-3 text-xs leading-5 text-neutral-500">
+                  الطلب محفوظ وبانتظار تأكيد التواصل عبر WhatsApp. لم يتم تنفيذ
+                  أي دفع إلكتروني.
+                </p>
               </div>
+
+              {whatsAppHref && (
+                <a
+                  href={whatsAppHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-success-600 px-6 text-sm font-bold text-white transition hover:bg-success-700"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  إرسال تفاصيل الطلب عبر WhatsApp
+                </a>
+              )}
 
               <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
                 <Link
@@ -544,7 +475,7 @@ export default function CheckoutPage() {
             </h1>
 
             <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-500">
-              أكمل طلبك من خلال عملية شراء آمنة.
+              أكمل بيانات التوصيل، ثم أرسل تفاصيل الطلب عبر WhatsApp لتأكيده.
             </p>
           </div>
         </section>
@@ -760,72 +691,24 @@ export default function CheckoutPage() {
                   </div>
                 </section>
 
-                {/* طريقة الدفع */}
-                <section className="rounded-2xl border border-neutral-200 bg-surface p-6 shadow-sm">
+                <section className="rounded-2xl border border-success-200 bg-success-surface p-6 shadow-sm">
                   <div className="flex items-center gap-3">
-                    <CreditCard className="h-5 w-5 text-brand" />
-
+                    <MessageCircle className="h-5 w-5 text-success-700" />
                     <div>
                       <h2 className="text-lg font-bold text-foreground">
-                        الدفع
+                        تأكيد الطلب عبر WhatsApp
                       </h2>
-
-                      <p className="mt-1 text-xs text-neutral-400">
-                        اختر طريقة الدفع المناسبة لك.
+                      <p className="mt-1 text-xs leading-5 text-neutral-600">
+                        بعد حفظ الطلب، ستفتح محادثة برسالة جاهزة تحتوي على رقم
+                        الطلب والمنتجات وبيانات التوصيل. راجع الرسالة واضغط
+                        إرسال.
                       </p>
                     </div>
                   </div>
-
-                  <div
-                    role="radiogroup"
-                    aria-label="طريقة الدفع"
-                    className="mt-5 grid gap-3 sm:grid-cols-3"
-                  >
-                    {[
-                      {
-                        value: "card",
-                        label: "بطاقة ائتمان / خصم",
-                        enabled: onlinePaymentsEnabled,
-                      },
-                      {
-                        value: "wallet",
-                        label: "PayPal",
-                        enabled: onlinePaymentsEnabled,
-                      },
-                      {
-                        value: "cod",
-                        label: "الدفع عند الاستلام",
-                        enabled: true,
-                      },
-                    ].map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        role="radio"
-                        aria-checked={paymentMethod === option.value}
-                        disabled={!option.enabled}
-                        onClick={() => setPaymentMethod(option.value)}
-                        className={`w-full rounded-2xl border p-4 text-start transition ${
-                          paymentMethod === option.value
-                            ? "border-brand bg-info-surface"
-                            : option.enabled
-                              ? "border-neutral-200 hover:bg-neutral-50"
-                              : "cursor-not-allowed border-neutral-200 bg-neutral-50 opacity-60"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-3">
-                          <p className="text-sm font-bold text-foreground">
-                            {option.label}
-                          </p>
-                          {!option.enabled ? (
-                            <span className="rounded-full bg-neutral-100 px-2 py-1 text-[10px] font-bold text-neutral-500">
-                              غير متاح حاليًا
-                            </span>
-                          ) : null}
-                        </div>
-                      </button>
-                    ))}
-                  </div>
+                  <p className="mt-4 text-sm font-semibold text-success-800">
+                    لا يتوفر دفع إلكتروني. يتم الاتفاق على الدفع عند الاستلام
+                    بعد تأكيد الطلب.
+                  </p>
                 </section>
 
                 {error && (
@@ -935,20 +818,20 @@ export default function CheckoutPage() {
                 <button
                   type="button"
                   onClick={placeOrder}
-                  className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand text-sm font-bold text-white transition hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-100"
+                  disabled={submitting}
+                  className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand text-sm font-bold text-white transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-100"
                 >
-                  <LockKeyhole className="h-4 w-4" />
-                  تأكيد الطلب
+                  <MessageCircle className="h-4 w-4" />
+                  {submitting
+                    ? "جارٍ حفظ الطلب..."
+                    : "حفظ الطلب والمتابعة إلى WhatsApp"}
                 </button>
 
-                <div className="mt-4 rounded-xl bg-success-surface p-3">
-                  <div className="flex items-start gap-2">
-                    <ShieldCheck className="mt-0.5 h-4 w-4 text-success-600" />
-
-                    <p className="text-[11px] leading-5 text-success-700">
-                      تتم معالجة الدفع بأمان عبر ALI STORE.
-                    </p>
-                  </div>
+                <div className="mt-4 rounded-xl bg-info-surface p-3">
+                  <p className="text-[11px] leading-5 text-neutral-700">
+                    الطلب يُحفظ أولاً في المتجر، ثم تتواصل معنا عبر WhatsApp
+                    لتأكيد المنتجات والعنوان والدفع عند الاستلام.
+                  </p>
                 </div>
               </aside>
             </div>

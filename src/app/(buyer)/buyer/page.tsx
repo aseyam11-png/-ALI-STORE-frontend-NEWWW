@@ -31,7 +31,7 @@ import { useWishlistStore } from "@/stores/wishlist-store";
 
 function orderStatusLabel(status: BackendOrder["status"]) {
   return {
-    PENDING: "بانتظار الدفع",
+    PENDING: "بانتظار تأكيد الطلب عبر WhatsApp",
     PROCESSING: "قيد التجهيز",
     SHIPPED: "تم الشحن",
     DELIVERED: "تم التوصيل",
@@ -55,7 +55,6 @@ function formatOrderDate(value: string) {
     year: "numeric",
   }).format(new Date(value));
 }
-
 
 function DashboardMetric({
   label,
@@ -170,8 +169,7 @@ export default function BuyerAccountPage() {
         setOrders(
           [...page.content].sort(
             (a, b) =>
-              new Date(b.createdAt).getTime() -
-              new Date(a.createdAt).getTime(),
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
           ),
         );
       })
@@ -340,7 +338,8 @@ export default function BuyerAccountPage() {
               </Link>
             </div>
 
-            {session.status === "loading" || (session.status === "authenticated" && ordersLoading) ? (
+            {session.status === "loading" ||
+            (session.status === "authenticated" && ordersLoading) ? (
               <div className="mt-5 space-y-3" aria-busy="true">
                 {Array.from({ length: 3 }).map((_, index) => (
                   <div
@@ -359,7 +358,8 @@ export default function BuyerAccountPage() {
                   الطلبات تظهر بعد تسجيل الدخول
                 </h3>
                 <p className="mx-auto mt-1.5 max-w-sm text-caption leading-5 text-muted-foreground">
-                  لا نعرض بيانات تجريبية. بعد تسجيل الدخول ستظهر هنا طلبات حسابك الفعلية.
+                  لا نعرض بيانات تجريبية. بعد تسجيل الدخول ستظهر هنا طلبات حسابك
+                  الفعلية.
                 </p>
                 <Link
                   href="/login?next=/buyer"
@@ -423,10 +423,7 @@ export default function BuyerAccountPage() {
                   >
                     <div className="flex min-w-0 items-start gap-3">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-neutral-50 text-neutral-500 transition-colors group-hover:bg-primary-50 group-hover:text-brand">
-                        <Package
-                          className="h-4 w-4"
-                          aria-hidden="true"
-                        />
+                        <Package className="h-4 w-4" aria-hidden="true" />
                       </span>
 
                       <div className="min-w-0">
@@ -480,9 +477,7 @@ export default function BuyerAccountPage() {
           <div className="space-y-7">
             <section className="rounded-2xl border border-neutral-200 bg-surface p-5 shadow-sm sm:p-6">
               <div>
-                <p className="text-caption font-medium text-brand">
-                  وصول سريع
-                </p>
+                <p className="text-caption font-medium text-brand">وصول سريع</p>
                 <h2 className="mt-1 text-h3 font-black tracking-tight text-foreground">
                   اختصارات الحساب
                 </h2>
@@ -524,7 +519,8 @@ export default function BuyerAccountPage() {
                     معلومات موثوقة فقط
                   </h2>
                   <p className="mt-1 text-caption leading-5 text-muted-foreground">
-                    هذه الصفحة لا تُنشئ مخزونًا أو خصومات أو شحنًا وهميًا؛ الملخص يعتمد على حالة الحساب والبيانات الفعلية المتاحة.
+                    هذه الصفحة لا تُنشئ مخزونًا أو خصومات أو شحنًا وهميًا؛ الملخص
+                    يعتمد على حالة الحساب والبيانات الفعلية المتاحة.
                   </p>
                 </div>
               </div>

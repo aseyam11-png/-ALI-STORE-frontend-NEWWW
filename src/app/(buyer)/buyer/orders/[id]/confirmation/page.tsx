@@ -4,11 +4,10 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  ArrowLeft,
   AlertCircle,
+  ArrowLeft,
   ArrowRight,
   CheckCircle2,
-  CreditCard,
   Package,
   Tag,
 } from "lucide-react";
@@ -16,43 +15,41 @@ import {
 import { AppShell } from "@/components/layout/AppShell";
 import { LocalizedPrice } from "@/components/localization/LocalizedPrice";
 import {
-  getBackendPaymentByOrderId,
-  processBackendPayment,
-  type BackendPayment,
-} from "@/features/commerce/services/checkout-api.service";
-import {
   getOrder,
   type BackendOrder,
 } from "@/features/orders/services/order.service";
 
-function paymentLabel(payment: BackendPayment | null): string {
-  switch (payment?.status) {
-    case "COMPLETED":
-      return "تم تأكيد الدفع";
+function orderStatusLabel(status: BackendOrder["status"]): string {
+  switch (status) {
     case "PENDING":
-      return "الدفع قيد الانتظار";
-    case "FAILED":
-      return "فشل الدفع";
-    case "REFUND_PENDING":
-      return "الاسترداد قيد المعالجة";
-    case "REFUNDED":
-      return "تم رد المبلغ";
-    case "REQUIRES_RECONCILIATION":
-      return "الدفع يحتاج مراجعة";
+      return "بانتظار تأكيد الطلب عبر WhatsApp";
+    case "PROCESSING":
+      return "تم تأكيد الطلب وبدأ التجهيز";
+    case "SHIPPED":
+      return "تم شحن الطلب";
+    case "DELIVERED":
+      return "تم استلام الطلب";
+    case "CANCELLED":
+      return "تم إلغاء الطلب";
     default:
-      return "لم يتم تسجيل دفعة";
+      return "حالة الطلب قيد التحديث";
   }
 }
 
-function paymentClass(payment: BackendPayment | null): string {
-  switch (payment?.status) {
-    case "COMPLETED":
-      return "bg-success-surface text-success-700";
-    case "FAILED":
-    case "REFUNDED":
-      return "bg-danger-surface text-danger-700";
+function orderStatusDescription(status: BackendOrder["status"]): string {
+  switch (status) {
+    case "PENDING":
+      return "تم حفظ طلبك. راجع محادثة WhatsApp واضغط إرسال للرسالة الجاهزة حتى تتمكن الإدارة من تأكيد المنتجات والعنوان. لن يبدأ التجهيز قبل التأكيد.";
+    case "PROCESSING":
+      return "تم تأكيد طلبك وبدأ التجهيز. الدفع يكون عند الاستلام.";
+    case "SHIPPED":
+      return "تم شحن طلبك. يمكنك متابعة تفاصيل الشحنة من صفحة تتبع الطلب.";
+    case "DELIVERED":
+      return "تم تسجيل استلام الطلب.";
+    case "CANCELLED":
+      return "تم إلغاء هذا الطلب. تواصل مع المتجر عبر WhatsApp عند الحاجة.";
     default:
-      return "bg-warning-surface text-warning-700";
+      return "حالة الطلب قيد التحديث.";
   }
 }
 
@@ -61,23 +58,15 @@ export default function OrderConfirmationPage() {
   const orderId = params?.id ?? "";
 
   const [order, setOrder] = useState<BackendOrder | null>(null);
-  const [payment, setPayment] = useState<BackendPayment | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [retryBusy, setRetryBusy] = useState(false);
-  const [retryError, setRetryError] = useState("");
 
   useEffect(() => {
     let active = true;
 
-    Promise.all([
-      getOrder(orderId),
-      getBackendPaymentByOrderId(orderId),
-    ])
-      .then(([nextOrder, nextPayment]) => {
-        if (!active) return;
-        setOrder(nextOrder);
-        setPayment(nextPayment);
+    getOrder(orderId)
+      .then((nextOrder) => {
+        if (active) setOrder(nextOrder);
       })
       .catch((caughtError: unknown) => {
         if (!active) return;
@@ -131,57 +120,7 @@ export default function OrderConfirmationPage() {
     );
   }
 
-  const paymentText = paymentLabel(payment);
-  const paymentSucceeded = payment?.status === "COMPLETED";
-  const codPending =
-    payment?.method === "CASH_ON_DELIVERY" &&
-    payment?.status === "PENDING";
-
-  const paymentNeedsAttention =
-    !paymentSucceeded && !codPending;
-
-  const canRetryPayment =
-    payment?.status === "FAILED" &&
-    payment.method !== "CASH_ON_DELIVERY";
-
-  const retryPayment = async () => {
-    if (!payment || !order || !canRetryPayment || retryBusy) {
-      return;
-    }
-
-    setRetryBusy(true);
-    setRetryError("");
-
-    try {
-      const nextPayment = await processBackendPayment({
-        orderId: order.id,
-        amount: Number(order.totalAmount),
-        method: payment.method,
-      });
-
-      setPayment(nextPayment);
-
-      if (nextPayment.status === "COMPLETED") {
-        const nextOrder = await getOrder(String(order.id));
-        setOrder(nextOrder);
-      }
-    } catch (caughtError) {
-      setRetryError(
-        caughtError instanceof Error
-          ? caughtError.message
-          : "تعذر إعادة محاولة الدفع.",
-      );
-    } finally {
-      setRetryBusy(false);
-    }
-  };
-
-  const statusTitle =
-    paymentSucceeded
-      ? "Order confirmed"
-      : codPending
-        ? "Order confirmed — payment due on delivery"
-        : "Order created — payment needs attention";
+  const isPending = order.status === "PENDING";
 
   return (
     <AppShell>
@@ -193,19 +132,19 @@ export default function OrderConfirmationPage() {
               className="inline-flex items-center gap-2 text-xs font-black text-brand"
             >
               <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
-              My orders
+              طلباتي
             </Link>
 
             <div className="mt-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
               <div
                 className={
                   "flex h-14 w-14 items-center justify-center rounded-2xl " +
-                  (paymentNeedsAttention
+                  (isPending
                     ? "bg-warning-surface text-warning-700"
                     : "bg-info-surface text-brand")
                 }
               >
-                {paymentNeedsAttention ? (
+                {isPending ? (
                   <AlertCircle className="h-8 w-8" />
                 ) : (
                   <CheckCircle2 className="h-8 w-8" />
@@ -215,22 +154,16 @@ export default function OrderConfirmationPage() {
                 <p
                   className={
                     "text-[10px] font-black uppercase tracking-[0.18em] " +
-                    (paymentNeedsAttention
-                      ? "text-warning-700"
-                      : "text-brand")
+                    (isPending ? "text-warning-700" : "text-brand")
                   }
                 >
-                  {statusTitle}
+                  {orderStatusLabel(order.status)}
                 </p>
                 <h1 className="mt-1 text-3xl font-black tracking-tight text-foreground">
-                  Order #{order.id}
+                  الطلب #{order.id}
                 </h1>
-                <p className="mt-2 text-sm text-neutral-500">
-                  {paymentSucceeded
-                    ? "Your order and payment have been confirmed by the server."
-                    : codPending
-                      ? "Your order is confirmed and payment is due on delivery."
-                      : "Your order exists on the server and its payment status is shown below."}
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-500">
+                  {orderStatusDescription(order.status)}
                 </p>
               </div>
             </div>
@@ -244,19 +177,21 @@ export default function OrderConfirmationPage() {
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <p className="text-[10px] font-black uppercase tracking-wide text-neutral-400">
-                      Order number
+                      رقم الطلب
                     </p>
                     <p className="mt-1 text-xl font-black text-brand-ink">
                       #{order.id}
                     </p>
                   </div>
                   <span
-                    className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[10px] font-black ${paymentClass(
-                      payment,
-                    )}`}
+                    className={
+                      "inline-flex items-center rounded-full px-3 py-1.5 text-[10px] font-black " +
+                      (isPending
+                        ? "bg-warning-surface text-warning-700"
+                        : "bg-success-surface text-success-700")
+                    }
                   >
-                    <CreditCard className="h-3.5 w-3.5" />
-                    {paymentText}
+                    {orderStatusLabel(order.status)}
                   </span>
                 </div>
               </section>
@@ -266,11 +201,10 @@ export default function OrderConfirmationPage() {
                   <Package className="h-5 w-5 text-brand" />
                   <div>
                     <h2 className="text-lg font-black text-foreground">
-                      Order items
+                      منتجات الطلب
                     </h2>
                     <p className="mt-1 text-xs text-neutral-400">
-                      {order.items.length} product
-                      {order.items.length !== 1 ? "s" : ""} in this order.
+                      {order.items.length} منتج في هذا الطلب.
                     </p>
                   </div>
                 </div>
@@ -286,7 +220,7 @@ export default function OrderConfirmationPage() {
                           {item.productName}
                         </p>
                         <p className="mt-1 text-[10px] text-neutral-400">
-                          Qty: {item.quantity}
+                          الكمية: {item.quantity}
                         </p>
                       </div>
                       <LocalizedPrice
@@ -302,16 +236,13 @@ export default function OrderConfirmationPage() {
 
             <aside className="h-fit space-y-5 lg:sticky lg:top-24">
               <section className="rounded-2xl border border-neutral-200 bg-surface p-6 shadow-sm">
-                <div className="flex items-center gap-3">
-                  <CreditCard className="h-5 w-5 text-brand" />
-                  <h2 className="text-lg font-black text-foreground">
-                    Payment summary
-                  </h2>
-                </div>
+                <h2 className="text-lg font-black text-foreground">
+                  ملخص الطلب
+                </h2>
 
                 <div className="mt-5 space-y-4">
                   <div className="flex justify-between text-sm">
-                    <span className="text-neutral-500">Order total</span>
+                    <span className="text-neutral-500">إجمالي الطلب</span>
                     <LocalizedPrice
                       amountUSD={Number(order.totalAmount)}
                       currency={order.currency}
@@ -323,7 +254,7 @@ export default function OrderConfirmationPage() {
                     <div className="flex justify-between text-sm">
                       <span className="inline-flex items-center gap-1 font-bold text-success-600">
                         <Tag className="h-3.5 w-3.5" />
-                        Coupon discount
+                        الخصم
                       </span>
                       <LocalizedPrice
                         amountUSD={-Number(order.discountAmount)}
@@ -333,46 +264,9 @@ export default function OrderConfirmationPage() {
                     </div>
                   )}
 
-                  <div
-                    className={
-                      "rounded-xl p-3 text-xs leading-5 " +
-                      (paymentNeedsAttention
-                        ? "border border-warning-100 bg-warning-surface text-warning-800"
-                        : "bg-neutral-50 text-neutral-600")
-                    }
-                  >
-                    {payment ? (
-                      paymentNeedsAttention ? (
-                        <>
-                          <p className="font-bold">
-                            تعذر تأكيد الدفع في هذه المحاولة.
-                          </p>
-                          <p className="mt-2">
-                            طلبك محفوظ لدينا. لا تنشئ طلبًا ثانيًا، وراجع حالة الطلب من صفحة طلباتك.
-                          </p>
-                          {canRetryPayment ? (
-                            <button
-                              type="button"
-                              onClick={() => void retryPayment()}
-                              disabled={retryBusy}
-                              aria-busy={retryBusy}
-                              className="mt-4 inline-flex h-10 w-full items-center justify-center rounded-xl bg-brand px-4 text-xs font-black text-white transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:bg-neutral-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-100"
-                            >
-                              {retryBusy ? "جارٍ إعادة المحاولة…" : "إعادة محاولة الدفع"}
-                            </button>
-                          ) : null}
-                          {retryError ? (
-                            <p role="alert" className="mt-2 text-[11px] font-bold text-danger-700">
-                              {retryError}
-                            </p>
-                          ) : null}
-                        </>
-                      ) : (
-                        <p>تم حفظ حالة الدفع المرتبطة بهذا الطلب على الخادم.</p>
-                      )
-                    ) : (
-                      "لا توجد معلومات دفع متاحة لهذا الطلب حاليًا."
-                    )}
+                  <div className="rounded-xl bg-info-surface p-3 text-xs leading-5 text-neutral-700">
+                    طريقة الدفع: عند الاستلام بعد تأكيد الطلب عبر WhatsApp. لا
+                    تتم معالجة أي دفعة إلكترونية.
                   </div>
                 </div>
               </section>
@@ -381,7 +275,7 @@ export default function OrderConfirmationPage() {
                 href={`/buyer/orders/${order.id}`}
                 className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand text-sm font-black text-white"
               >
-                Track this order
+                تتبع الطلب
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </aside>

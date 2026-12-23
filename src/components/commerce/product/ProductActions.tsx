@@ -2,23 +2,46 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { CheckCircle2, Minus, Plus, ShoppingCart, Zap } from "lucide-react";
+import {
+  CheckCircle2,
+  MessageCircle,
+  Minus,
+  Plus,
+  ShoppingCart,
+  Zap,
+} from "lucide-react";
 
 import { useCartStore } from "@/stores/cart-store";
-import { addBackendCartItem, mapBackendCartToLocal } from "@/features/cart/services/cart-api.service";
+import {
+  addBackendCartItem,
+  mapBackendCartToLocal,
+} from "@/features/cart/services/cart-api.service";
 import { useSession } from "@/features/auth/session";
 import { formatCurrency } from "@/features/localization/services/currency.service";
-import type { B2CProduct, B2CProductVariant } from "@/features/products/types/b2c-product.types";
-import { getVariantPrice, getVariantStock } from "@/features/products/services/variant.utils";
+import type {
+  B2CProduct,
+  B2CProductVariant,
+} from "@/features/products/types/b2c-product.types";
+import {
+  getVariantPrice,
+  getVariantStock,
+} from "@/features/products/services/variant.utils";
 import { useTranslation } from "@/lib/i18n/dictionary";
 import { trackEcommerceEvent } from "@/lib/ux/analytics";
+import {
+  buildProductInquiryMessage,
+  buildWhatsAppUrl,
+} from "@/features/whatsapp/services/whatsapp-link.service";
 
 interface ProductActionsProps {
   product: B2CProduct;
   selectedVariant?: B2CProductVariant;
 }
 
-export function ProductActions({ product, selectedVariant }: ProductActionsProps) {
+export function ProductActions({
+  product,
+  selectedVariant,
+}: ProductActionsProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const session = useSession();
@@ -28,6 +51,7 @@ export function ProductActions({ product, selectedVariant }: ProductActionsProps
   const [quantity, setQuantity] = useState(1);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [inquiryError, setInquiryError] = useState("");
 
   const price = getVariantPrice(product, selectedVariant);
   const stock = getVariantStock(product, selectedVariant);
@@ -97,9 +121,7 @@ export function ProductActions({ product, selectedVariant }: ProductActionsProps
 
       if (session.status === "authenticated") {
         if (selectedVariant) {
-          throw new Error(
-            t("variantCartUnsupported"),
-          );
+          throw new Error(t("variantCartUnsupported"));
         }
         const numericId = Number(product.id);
         if (!Number.isInteger(numericId) || numericId < 1) {
@@ -110,10 +132,7 @@ export function ProductActions({ product, selectedVariant }: ProductActionsProps
         const backend = await addBackendCartItem(numericId, quantity);
 
         replaceItems(
-          mapBackendCartToLocal(
-            backend,
-            [...currentItems, localLine],
-          ),
+          mapBackendCartToLocal(backend, [...currentItems, localLine]),
         );
       } else {
         addLocalItem(localLine);
@@ -137,9 +156,7 @@ export function ProductActions({ product, selectedVariant }: ProductActionsProps
       return true;
     } catch (error) {
       setMessage(
-        error instanceof Error
-          ? error.message
-          : t("unableToAddToCart"),
+        error instanceof Error ? error.message : t("unableToAddToCart"),
       );
       return false;
     } finally {
@@ -151,6 +168,56 @@ export function ProductActions({ product, selectedVariant }: ProductActionsProps
     if (await addToCart()) {
       router.push("/shop/checkout");
     }
+  };
+
+  const handleProductInquiry = () => {
+    setInquiryError("");
+
+    const productUrl = new URL(
+      "/shop/products/" + encodeURIComponent(product.id),
+      window.location.origin,
+    ).toString();
+    const rawImageUrl = selectedVariant?.image ?? product.images[0]?.url;
+    let imageUrl: string | undefined;
+    if (rawImageUrl) {
+      try {
+        const parsedImageUrl = new URL(rawImageUrl, window.location.origin);
+        if (
+          parsedImageUrl.protocol === "https:" ||
+          parsedImageUrl.protocol === "http:"
+        ) {
+          imageUrl = parsedImageUrl.toString();
+        }
+      } catch {
+        imageUrl = undefined;
+      }
+    }
+    const variantLabel = selectedVariant
+      ? selectedVariant.name + ": " + selectedVariant.value
+      : undefined;
+
+    const message = buildProductInquiryMessage({
+      productName: product.name,
+      productId: product.id,
+      sku: product.sku || product.id,
+      priceLabel: formatCurrency(price, product.currency),
+      productUrl,
+      imageUrl,
+      variantLabel,
+    });
+    const whatsappUrl = buildWhatsAppUrl(
+      process.env.NEXT_PUBLIC_WHATSAPP_BUSINESS_PHONE,
+      message,
+    );
+
+    if (!whatsappUrl) {
+      setInquiryError(
+        "رقم WhatsApp الخاص بالمتجر غير مُعدّ بشكل صحيح حالياً. يرجى التواصل مع الإدارة.",
+      );
+      return;
+    }
+
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -198,7 +265,9 @@ export function ProductActions({ product, selectedVariant }: ProductActionsProps
       </div>
 
       <div className="mt-5 flex items-center justify-between rounded-xl bg-neutral-50 px-4 py-4">
-        <span className="text-sm text-neutral-500">{t("estimatedSubtotal")}</span>
+        <span className="text-sm text-neutral-500">
+          {t("estimatedSubtotal")}
+        </span>
         <span className="text-2xl font-black text-foreground">
           {formatCurrency(subtotal, product.currency)}
         </span>
@@ -231,6 +300,24 @@ export function ProductActions({ product, selectedVariant }: ProductActionsProps
           {t("buyNow")}
         </button>
       </div>
+
+      <button
+        type="button"
+        onClick={handleProductInquiry}
+        className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-success-600 bg-surface text-sm font-black text-success-700 transition hover:bg-success-surface focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-success-100"
+      >
+        <MessageCircle className="h-4 w-4" />
+        استفسر عن هذا المنتج عبر WhatsApp
+      </button>
+
+      {inquiryError && (
+        <p
+          role="alert"
+          className="mt-3 rounded-xl bg-danger-surface px-4 py-3 text-sm font-semibold text-danger-700"
+        >
+          {inquiryError}
+        </p>
+      )}
 
       {message && (
         <div

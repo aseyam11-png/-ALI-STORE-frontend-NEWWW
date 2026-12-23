@@ -299,14 +299,21 @@ test("checkout displays the authoritative cart subtotal before coupon and applie
   assert.doesNotMatch(source, /amountUSD=\{serverCartTotal \?\? total\}/);
 });
 
-test("checkout clears the local cart after successful order creation before payment processing", async () => {
+test("checkout persists the order before clearing the cart and opening WhatsApp", async () => {
   const source = await read("src/app/(shop)/shop/checkout/page.tsx");
-  const orderIndex = source.indexOf("createBackendOrder(");
+  const orderIndex = source.indexOf("await createBackendOrder(");
+  const whatsappIndex = source.indexOf(
+    "buildWhatsAppUrl(whatsappPhone, message)",
+  );
   const clearIndex = source.indexOf("replaceItems([]);", orderIndex);
-  const paymentIndex = source.indexOf("processBackendPayment(", orderIndex);
+  const openIndex = source.indexOf(
+    "whatsappWindow.location.href = whatsappUrl",
+  );
   assert.ok(orderIndex >= 0);
-  assert.ok(clearIndex > orderIndex);
-  assert.ok(paymentIndex > clearIndex);
+  assert.ok(whatsappIndex > orderIndex);
+  assert.ok(clearIndex > whatsappIndex);
+  assert.ok(openIndex > clearIndex);
+  assert.doesNotMatch(source, /processBackendPayment|CREDIT_CARD|PAYPAL/);
 });
 
 test("customer notification state has no seeded data and is hydrated from backend", async () => {

@@ -7,7 +7,10 @@ import { ArrowLeft, Package, Truck } from "lucide-react";
 import { AccountWorkspace } from "@/components/commerce/account/AccountWorkspace";
 import { useSession } from "@/features/auth/session";
 import { LocalizedPrice } from "@/components/localization/LocalizedPrice";
-import { getOrders, type BackendOrder } from "@/features/orders/services/order.service";
+import {
+  getOrders,
+  type BackendOrder,
+} from "@/features/orders/services/order.service";
 
 function aggregateShipmentStatus(order: BackendOrder): string {
   if (order.status === "CANCELLED") return "CANCELLED";
@@ -35,20 +38,24 @@ function progressFor(order: BackendOrder) {
   }
 }
 
-function shipmentStatusLabel(status: ReturnType<typeof aggregateShipmentStatus>) {
-  return {
-    PENDING: "بانتظار الدفع",
-    PROCESSING: "قيد التجهيز",
-    SHIPPED: "تم الشحن",
-    IN_TRANSIT: "في الطريق",
-    DELIVERED: "تم التوصيل",
-    CANCELLED: "ملغي",
-  }[status] ?? status;
+function shipmentStatusLabel(
+  status: ReturnType<typeof aggregateShipmentStatus>,
+) {
+  return (
+    {
+      PENDING: "بانتظار تأكيد الطلب عبر WhatsApp",
+      PROCESSING: "قيد التجهيز",
+      SHIPPED: "تم الشحن",
+      IN_TRANSIT: "في الطريق",
+      DELIVERED: "تم التوصيل",
+      CANCELLED: "ملغي",
+    }[status] ?? status
+  );
 }
 
 function statusLabel(status: BackendOrder["status"]) {
   return {
-    PENDING: "بانتظار الدفع",
+    PENDING: "بانتظار تأكيد الطلب عبر WhatsApp",
     PROCESSING: "قيد التجهيز",
     SHIPPED: "تم الشحن",
     DELIVERED: "تم التوصيل",
@@ -170,7 +177,9 @@ export default function BuyerOrdersPage() {
                       <p className="mt-2 text-caption text-muted-foreground">
                         تاريخ الطلب:{" "}
                         <span dir="ltr">
-                          {new Date(order.createdAt).toLocaleDateString("ar-SA")}
+                          {new Date(order.createdAt).toLocaleDateString(
+                            "ar-SA",
+                          )}
                         </span>
                       </p>
                     </div>
@@ -192,7 +201,10 @@ export default function BuyerOrdersPage() {
                       </span>
                     </div>
                     <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-neutral-200">
-                      <div className="h-full rounded-full bg-brand transition-all duration-500 ease-brand" style={{ width: `${progress}%` }} />
+                      <div
+                        className="h-full rounded-full bg-brand transition-all duration-500 ease-brand"
+                        style={{ width: `${progress}%` }}
+                      />
                     </div>
                   </div>
                 </div>
@@ -209,7 +221,9 @@ export default function BuyerOrdersPage() {
                             ? "لم يتم إنشاء شحنة بعد"
                             : `${order.shipments.length} شحنة مرتبطة بالطلب`}
                         </p>
-                        {order.shipments.some((shipment) => shipment.trackingNumber) && (
+                        {order.shipments.some(
+                          (shipment) => shipment.trackingNumber,
+                        ) && (
                           <p className="mt-2 font-mono text-body-sm font-medium text-foreground">
                             يوجد رقم تتبع محدث لشحنة أو أكثر
                           </p>
@@ -228,7 +242,10 @@ export default function BuyerOrdersPage() {
 
                   <div className="mt-5 flex flex-wrap gap-2">
                     {order.items.map((item) => (
-                      <div key={item.id} className="inline-flex items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2">
+                      <div
+                        key={item.id}
+                        className="inline-flex items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2"
+                      >
                         <Package className="h-3.5 w-3.5 text-neutral-400" />
                         <span className="max-w-xs truncate text-caption font-medium text-foreground">
                           {item.productName} — {item.quantity}
