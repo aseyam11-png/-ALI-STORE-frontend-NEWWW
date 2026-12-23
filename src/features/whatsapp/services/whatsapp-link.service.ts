@@ -4,6 +4,7 @@ export function normalizeWhatsAppPhoneNumber(
   if (!rawPhone) return null;
   const candidate = rawPhone.trim();
   if (!/^(?:\+|00)?[0-9\s().-]+$/.test(candidate)) return null;
+  // wa.me expects digits only; strip a leading international 00 prefix.
   const digits = candidate.replace(/\D/g, "").replace(/^00/, "");
   if (!/^[1-9]\d{6,14}$/.test(digits)) return null;
   return digits;
