@@ -354,19 +354,6 @@ export default function CheckoutPage() {
       setWhatsAppHref(whatsappUrl);
       setSuccessOrderId(String(order.id));
 
-      trackEcommerceEvent("purchase", {
-        transaction_id: String(order.id),
-        currency: orderCurrency,
-        value: order.totalAmount,
-        coupon: appliedCoupon?.coupon.code,
-        items: order.items.map((item) => ({
-          item_id: item.productId,
-          item_name: item.productName,
-          price: item.price,
-          quantity: item.quantity,
-        })),
-      });
-
       if (whatsappWindow && !whatsappWindow.closed) {
         whatsappWindow.location.href = whatsappUrl;
       }
@@ -401,8 +388,7 @@ export default function CheckoutPage() {
               </h1>
 
               <p className="mt-3 text-sm leading-6 text-neutral-500">
-                تم إنشاء طلبك، وحالة الدفع أدناه مأخوذة مباشرة من خدمة الدفع.
-                سيظهر التتبع بعد بدء تنفيذ الطلب.
+                تم حفظ طلبك في المتجر. ستفتح محادثة WhatsApp برسالة جاهزة تتضمن رقم الطلب وتفاصيله. راجع الرسالة واضغط إرسال حتى نتمكن من تأكيد الطلب معك.
               </p>
 
               <div className="mx-auto mt-7 max-w-md rounded-2xl bg-neutral-50 p-5 text-start">
