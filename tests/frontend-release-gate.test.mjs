@@ -295,7 +295,8 @@ test("release gate: checkout/search/category contracts remain backend-aligned", 
   );
 
   assert.match(checkout, /createBackendOrder/);
-  assert.match(checkout, /processBackendPayment/);
+  assert.match(checkout, /buildWhatsAppUrl/);
+  assert.doesNotMatch(checkout, /processBackendPayment|CREDIT_CARD|PAYPAL/);
   assert.match(search, /price_asc/);
   assert.match(search, /price_desc/);
   assert.match(products, /requireFilterId/);
