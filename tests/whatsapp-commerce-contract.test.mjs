@@ -8,7 +8,7 @@ async function read(path) {
 
 test("WhatsApp link builder validates an international number and encodes messages", async () => {
   const source = await read("../src/features/whatsapp/services/whatsapp-link.service.ts");
-  assert.ok(source.includes('rawPhone.replace(/\\D/g, "")'));
+  assert.ok(source.includes('candidate.replace(/\\D/g, "")'));
   assert.ok(source.includes('replace(/^00/, "")'));
   assert.ok(source.includes("https://wa.me/"));
   assert.ok(source.includes("encodeURIComponent(normalizedMessage)"));
