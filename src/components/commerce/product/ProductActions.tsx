@@ -162,7 +162,18 @@ export function ProductActions({ product, selectedVariant }: ProductActionsProps
       "/shop/products/" + encodeURIComponent(product.id),
       window.location.origin,
     ).toString();
-    const imageUrl = selectedVariant?.image ?? product.images[0]?.url;
+    const rawImageUrl = selectedVariant?.image ?? product.images[0]?.url;
+    let imageUrl: string | undefined;
+    if (rawImageUrl) {
+      try {
+        const parsedImageUrl = new URL(rawImageUrl, window.location.origin);
+        if (parsedImageUrl.protocol === "https:" || parsedImageUrl.protocol === "http:") {
+          imageUrl = parsedImageUrl.toString();
+        }
+      } catch {
+        imageUrl = undefined;
+      }
+    }
     const variantLabel = selectedVariant
       ? selectedVariant.name + ": " + selectedVariant.value
       : undefined;
