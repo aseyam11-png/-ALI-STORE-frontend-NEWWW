@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { CheckCircle2, Minus, Plus, ShoppingCart, Zap } from "lucide-react";
+import { CheckCircle2, MessageCircle, Minus, Plus, ShoppingCart, Zap } from "lucide-react";
 
 import { useCartStore } from "@/stores/cart-store";
 import { addBackendCartItem, mapBackendCartToLocal } from "@/features/cart/services/cart-api.service";
@@ -12,6 +12,7 @@ import type { B2CProduct, B2CProductVariant } from "@/features/products/types/b2
 import { getVariantPrice, getVariantStock } from "@/features/products/services/variant.utils";
 import { useTranslation } from "@/lib/i18n/dictionary";
 import { trackEcommerceEvent } from "@/lib/ux/analytics";
+import { buildProductInquiryMessage, buildWhatsAppUrl } from "@/features/whatsapp/services/whatsapp-link.service";
 
 interface ProductActionsProps {
   product: B2CProduct;
@@ -28,6 +29,7 @@ export function ProductActions({ product, selectedVariant }: ProductActionsProps
   const [quantity, setQuantity] = useState(1);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [inquiryError, setInquiryError] = useState("");
 
   const price = getVariantPrice(product, selectedVariant);
   const stock = getVariantStock(product, selectedVariant);
@@ -153,6 +155,42 @@ export function ProductActions({ product, selectedVariant }: ProductActionsProps
     }
   };
 
+  const handleProductInquiry = () => {
+    setInquiryError("");
+
+    const productUrl = new URL(
+      "/shop/products/" + encodeURIComponent(product.id),
+      window.location.origin,
+    ).toString();
+    const imageUrl = selectedVariant?.image ?? product.images[0]?.url;
+    const variantLabel = selectedVariant
+      ? selectedVariant.name + ": " + selectedVariant.value
+      : undefined;
+
+    const message = buildProductInquiryMessage({
+      productName: product.name,
+      productId: product.id,
+      sku: product.sku || product.id,
+      priceLabel: formatCurrency(price, product.currency),
+      productUrl,
+      imageUrl,
+      variantLabel,
+    });
+    const whatsappUrl = buildWhatsAppUrl(
+      process.env.NEXT_PUBLIC_WHATSAPP_BUSINESS_PHONE,
+      message,
+    );
+
+    if (!whatsappUrl) {
+      setInquiryError(
+        "رقم WhatsApp الخاص بالمتجر غير مُعدّ بشكل صحيح حالياً. يرجى التواصل مع الإدارة.",
+      );
+      return;
+    }
+
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+  };
+
   return (
     <div className="mt-7 rounded-2xl border border-neutral-200 bg-surface p-5 shadow-sm sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -231,6 +269,21 @@ export function ProductActions({ product, selectedVariant }: ProductActionsProps
           {t("buyNow")}
         </button>
       </div>
+
+      <button
+        type="button"
+        onClick={handleProductInquiry}
+        className="mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-success-600 bg-surface text-sm font-black text-success-700 transition hover:bg-success-surface focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-success-100"
+      >
+        <MessageCircle className="h-4 w-4" />
+        استفسر عن هذا المنتج عبر WhatsApp
+      </button>
+
+      {inquiryError && (
+        <p role="alert" className="mt-3 rounded-xl bg-danger-surface px-4 py-3 text-sm font-semibold text-danger-700">
+          {inquiryError}
+        </p>
+      )}
 
       {message && (
         <div
