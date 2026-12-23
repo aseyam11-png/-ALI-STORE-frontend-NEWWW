@@ -26,7 +26,7 @@ import {
 } from "@/features/admin/orders/services/admin-order-api.service";
 
 const statusLabels: Record<AdminOrder["status"], string> = {
-  PENDING: "بانتظار الدفع",
+  PENDING: "بانتظار تأكيد WhatsApp",
   PROCESSING: "قيد المعالجة",
   SHIPPED: "تم الشحن",
   DELIVERED: "تم التوصيل",
