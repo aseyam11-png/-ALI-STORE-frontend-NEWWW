@@ -31,7 +31,7 @@ import { useWishlistStore } from "@/stores/wishlist-store";
 
 function orderStatusLabel(status: BackendOrder["status"]) {
   return {
-    PENDING: "بانتظار الدفع",
+    PENDING: "بانتظار تأكيد الطلب عبر WhatsApp",
     PROCESSING: "قيد التجهيز",
     SHIPPED: "تم الشحن",
     DELIVERED: "تم التوصيل",
