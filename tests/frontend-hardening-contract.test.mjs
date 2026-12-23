@@ -48,7 +48,7 @@ test("order status client sends only backend-supported order states", async () =
   assert.match(service, /"CANCELLED"/);
   assert.match(
     buyerOrdersPage,
-    /PENDING:\s*"بانتظار الدفع"/,
+    /PENDING:\s*"بانتظار تأكيد الطلب عبر WhatsApp"/,
     "customer orders must localize a pending shipment/order status",
   );
 });
