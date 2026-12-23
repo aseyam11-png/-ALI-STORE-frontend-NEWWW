@@ -9,21 +9,20 @@ function read(file) {
   return fs.readFileSync(path.join(root, file), "utf8");
 }
 
-test("customer UX: checkout exposes only truthful online payment options", () => {
+test("customer UX: checkout uses WhatsApp confirmation and does not expose payment choices", () => {
   const source = read("src/app/(shop)/shop/checkout/page.tsx");
-  assert.match(source, /useState\("cod"\)/);
-  assert.match(source, /const onlinePaymentsEnabled = false/);
-  assert.match(source, /disabled=\{!option\.enabled\}/);
-  assert.match(source, /غير متاح حاليًا/);
-  assert.match(source, /role="radiogroup"/);
-  assert.match(source, /role="radio"/);
+  assert.match(source, /تأكيد الطلب عبر WhatsApp/);
+  assert.match(source, /حفظ الطلب والمتابعة إلى WhatsApp/);
+  assert.match(source, /الدفع عند الاستلام/);
+  assert.doesNotMatch(source, /بطاقة ائتمان|PayPal|role="radiogroup"|paymentMethod|CREDIT_CARD/);
 });
 
-test("customer UX: checkout does not promise an online gateway that backend does not currently provide", () => {
+test("customer UX: no online gateway is advertised or invoked in checkout", () => {
   const source = read("src/app/(shop)/shop/checkout/page.tsx");
-  assert.doesNotMatch(source, /Payment attention needed|Credit \/ Debit Card/);
-  assert.match(source, /بطاقة ائتمان \/ خصم/);
+  assert.doesNotMatch(source, /Payment attention needed|Credit \/ Debit Card|بطاقة ائتمان|PayPal/);
+  assert.doesNotMatch(source, /processBackendPayment|CREDIT_CARD|PAYPAL/);
   assert.match(source, /الدفع عند الاستلام/);
+  assert.match(source, /WhatsApp/);
 });
 
 test("customer UX: order tracking maps backend shipment enums to human labels", () => {
