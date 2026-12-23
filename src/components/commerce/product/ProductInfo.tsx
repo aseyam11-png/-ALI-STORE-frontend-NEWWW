@@ -166,8 +166,8 @@ export function ProductInfo({
             <div className="flex gap-3">
               <ShieldCheck className="h-4 w-4 shrink-0 text-success-600" />
               <div>
-                <p className="text-xs font-bold text-neutral-800">دفع آمن</p>
-                <p className="mt-1 text-[11px] leading-5 text-neutral-400">تتم معالجة الدفع بأمان عبر ALI STORE.</p>
+                <p className="text-xs font-bold text-neutral-800">تواصل مباشر</p>
+                <p className="mt-1 text-[11px] leading-5 text-neutral-400">استفسر عن تفاصيل المنتج والتوفر مباشرة عبر WhatsApp.</p>
               </div>
             </div>
           </div>
